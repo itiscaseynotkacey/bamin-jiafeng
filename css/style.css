@@ -149,7 +149,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   display: flex; justify-content: space-between; gap: 20px; z-index: 2;
   font-size: 11px; letter-spacing: .12em; color: rgba(240, 224, 196, .4);
 }
-.entry-credit { font-family: var(--font-song); color: rgba(240, 224, 196, .48); letter-spacing: .06em; white-space: nowrap; }
+.entry-credit { font-family: var(--font-song); color: rgba(240, 224, 196, .48); letter-spacing: .04em; white-space: nowrap; }
 .webgl-fallback {
   margin-top: 20px; padding: 12px 16px; border-left: 3px solid #cc5b48;
   background: rgba(142, 40, 29, .26); color: #f5e3c5; font-size: 13px; line-height: 1.7;
@@ -1479,7 +1479,7 @@ body.has-interact .controls-hint { display: none !important; }
   .entry-resume { font-size: 11px; max-width: 130px; line-height: 1.5; }
   .entry-links { margin-top: 19px; font-size: 12px; gap: 9px; }
   .entry-bottom { left: 22px; right: 22px; bottom: 18px; flex-direction: column; gap: 3px; font-size: 10px; letter-spacing: .06em; }
-  .entry-credit { font-size: 9.5px; letter-spacing: .02em; }
+  .entry-credit { width: 100%; font-size: 9.5px; letter-spacing: .02em; line-height: 1.55; text-align: center; white-space: normal; }
   .entry-bottom span:last-child { display: none; }
   .webgl-fallback { margin-top: 16px; }
   .toast { font-size: 12px; padding: 9px 13px; }
