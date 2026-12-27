@@ -1685,7 +1685,7 @@
         options: [
           {
             id: 'tone-books',
-            text: '贴“读书明理”：每晚陪孩子读一卷书',
+            text: '贴“读书明理”：每晚陪{child}读一卷书',
             effects: { learning: 8, integrity: 3, harmony: 0, wealth: -2 },
             outcome: '你把“诗书不可不读，礼义不可不知”誊好，贴在门楣上。夜里，堂屋的灯多亮了一个时辰。',
             voice: '{child}',
@@ -1723,7 +1723,7 @@
             effects: { learning: 9, integrity: 3, wealth: -5, harmony: 0 },
             outcome: '{child}留在学堂，你晚上在灯下听他背书。家里少了一个帮手，你便自己多揽了一些活。',
             voice: '学堂先生',
-            reply: '这孩子记性好；做父亲肯陪读，比多请一位先生还强。',
+            reply: '{child}记性好；做父亲肯陪读，比多请一位先生还强。',
             flag: 'path:books'
           },
           {
@@ -2194,39 +2194,50 @@
         blurb: '祖上两代为官，你新承衣钵。朱门之内，最难守的是“公私”二字。',
         startStats: { integrity: 50, learning: 50, harmony: 50, wealth: 50 },
         color: '#5d6a4e', childName: '阿砚', childGender: 'boy',
-        chapterIds: ['tone', 'path', 'official-office', 'official-gift', 'official-protest', 'heir', 'grand', 'trial', 'illness', 'generation', 'letter']
+        chapterIds: ['tone', 'path', 'official-office', 'official-gift', 'official-protest', 'heir', 'grand', 'trial', 'generation', 'letter']
       },
       {
         id: 'commoner', name: '耕读农家', seal: '农', kicker: '普通人的家风',
         blurb: '几亩薄田，一间瓦屋；一家人的日子，是省出来的，也是和出来的。',
         startStats: { integrity: 50, learning: 50, harmony: 50, wealth: 50 },
         color: '#6b7240', childName: '阿禾', childGender: 'girl',
-        chapterIds: ['tone', 'path', 'field', 'flood', 'marriage', 'heir', 'grand', 'trial', 'illness', 'generation', 'letter']
+        chapterIds: ['tone', 'path', 'field', 'flood', 'marriage', 'heir', 'grand', 'trial', 'generation', 'letter']
       },
       {
         id: 'military', name: '行伍之家', seal: '兵', kicker: '将门与士兵的家风',
         blurb: '帐下有兵，家中有儿；止戈为武，先要守住仁与勇的分寸。',
         startStats: { integrity: 50, learning: 50, harmony: 50, wealth: 50 },
         color: '#6f4839', childName: '阿骁', childGender: 'boy',
-        chapterIds: ['tone', 'path', 'military-camp', 'military-battle', 'military-reward', 'heir', 'grand', 'trial', 'illness', 'generation', 'letter']
+        chapterIds: ['tone', 'path', 'military-camp', 'military-battle', 'military-reward', 'heir', 'grand', 'trial', 'generation', 'letter']
       },
       {
         id: 'merchant', name: '海商之家', seal: '商', kicker: '向海谋生',
         blurb: '船从泉州出海，见过风浪也见过大利；先问一句，义与利哪个在先。',
         startStats: { integrity: 50, learning: 50, harmony: 50, wealth: 50 },
         color: '#3f6070', childName: '阿潮', childGender: 'boy',
-        chapterIds: ['tone', 'path', 'merchant-sea', 'merchant-smuggle', 'merchant-ledger', 'heir', 'grand', 'trial', 'illness', 'generation', 'letter']
+        chapterIds: ['tone', 'path', 'merchant-sea', 'merchant-smuggle', 'merchant-ledger', 'heir', 'grand', 'trial', 'generation', 'letter']
       }
     ],
     playerTitles: {
       qingfeng: { title: '清风家长', review: '守心持正，教子以学。你把“清白”与“书香”一起留给了这个家。' },
-      shuxiang: { title: '传灯家长', review: '你为孩子点了一盏读书灯，也把这盏灯交给了下一代。' },
+      shuxiang: { title: '传灯家长', review: '你为{child}点了一盏读书灯，也把这盏灯交给了下一代。' },
       renli: { title: '和合家长', review: '你让一家人的心，愿意坐在同一张桌旁。' },
       qinye: { title: '勤业家长', review: '你算得清柴米，也记得一粥一饭的来处。' },
       fuershi: { title: '金玉掌门', review: '家业在你手里变厚了，门风却要后人来补。' },
       fengyu: { title: '风雨家长', review: '你撑住了日子，却没拢住人心；下回，先把“人”与“规矩”立住。' },
       shoucheng: { title: '守成家长', review: '你守住了平安；若再勇敢一些，也许家声能更亮。' }
     },
+    integrityWarnings: {
+      qingfeng: '你已立住清白，更要把“清正仁义”教成子孙每天做得到的事：不占人便宜，不说过头话，犯错了敢认、该还的还。',
+      shuxiang: '书香再盛，也要先教孩子明辨是非：书读到能算得失，却不能替不义找借口；请把“不欺心、不取不义”立为家训。',
+      renli: '一家人和气，不等于把是非糊涂过去。请把该守的规矩、该还的公道补上，让孩子知道：亲，也要亲得有原则。',
+      qinye: '家业稳了，更要问一句钱从哪里来、可曾亏了人心。请把“取之有道、清正仁义”教给儿孙，别让账本上的进项盖过门风上的亏空。',
+      shoucheng: '平安守住了，做人的底线却没守住。请重读家训，把“清正仁义”这一课补回来——从认错、守信、担责做起，再谈把家传下去。',
+      fuershi: '富而忘本，最伤的是后人。请把“不义之财不取、清正仁义不丢”写进家训，别让家业越铺越大，门风却越走越薄。',
+      fengyu: '家风与和顺都见了底。先把“人”和“规矩”立住，再谈家业；从认错、还情、守约做起，把清正仁义重新教回来。'
+    },
+    integrityWarningFallback: '请先把“清正仁义”重新立起来：教子孙明是非、知敬畏、肯担责；家风端正了，书香、和顺与家业才站得稳。',
+    integrityWarningThresholds: { remind: 60, danger: 55 },
     endings: [
       {
         id: 'qingfeng', tone: 'good', title: '清流世家', kicker: '家风结局 · 清风长在', sub: '诗书有继，清白传家', seal: '清风传家',
@@ -2236,7 +2247,7 @@
       },
       {
         id: 'shuxiang', tone: 'good', title: '书香门第', kicker: '家风结局 · 一灯传读', sub: '满室芝兰，文脉绵长', seal: '诗书传家',
-        desc: '书声成了这个家的日常。也许日子过得并不宽裕，但你为孩子打开的书页，后来都变成了他们脚下的路。',
+        desc: '书声成了这个家的日常。也许日子过得并不宽裕，但你为{child}打开的书页，后来都变成了他们脚下的路。',
         letter: '多年后族学翻修，{child}把你们当年添置的书箱刻上名字。新来的孩子读着旧书，书页上还有你们留下的批注。',
         advice: '读书成了这个家最耐久的家业。'
       },
@@ -2282,10 +2293,10 @@
       quoteId: 'zhuxi-shicu',
       options: [
         {
-          id: 'm-tone-books', text: '贴“好好读书”：每晚留一小时不看手机，陪孩子读书',
+          id: 'm-tone-books', text: '贴“好好读书”：每晚留一小时不看手机，陪{child}读书',
           effects: { learning: 8, integrity: 3, harmony: 0, wealth: -2 },
           outcome: '你把“诗书不可不读，礼义不可不知”抄在便签上，贴在冰箱门边。晚上，客厅的灯多亮了一个小时。',
-          voice: '孩子', reply: '父亲肯放下手机陪着读，我也愿意把书读完。', flag: 'tone:books'
+          voice: '{child}', reply: '父亲肯放下手机陪着读，我也愿意把书读完。', flag: 'tone:books'
         },
         {
           id: 'm-tone-thrift', text: '贴“勤俭过日子”：把每月开销记进家用账本',
@@ -2297,7 +2308,7 @@
           id: 'm-tone-harmony', text: '贴“有话好好说”：周末开一次家庭茶话会',
           effects: { harmony: 8, integrity: 2, wealth: 1, learning: 0 },
           outcome: '你把一家人的椅子挪到客厅，先听每个人把话说完，再一起定周末的安排。',
-          voice: '孩子', reply: '能把心里话说完，我就不用把话憋回去了。', flag: 'tone:harmony'
+          voice: '{child}', reply: '能把心里话说完，我就不用把话憋回去了。', flag: 'tone:harmony'
         }
       ]
     },
@@ -2310,13 +2321,13 @@
           id: 'm-path-books', text: '供{child}继续读高中，晚上陪他把错题理一遍',
           effects: { learning: 9, integrity: 3, wealth: -5, harmony: 0 },
           outcome: '{child}留在学校，你晚上在餐桌旁陪他整理错题。家里少了一个帮手，你便多接了一份活。',
-          voice: '班主任', reply: '这孩子底子好；父亲肯陪，比报十个补习班还管用。', flag: 'path:books'
+          voice: '班主任', reply: '{child}底子好；父亲肯陪，比报十个补习班还管用。', flag: 'path:books'
         },
         {
           id: 'm-path-work', text: '让他先休学一年，跟着家里学一门手艺',
           effects: { learning: -6, wealth: 7, harmony: -1, integrity: 0 },
           outcome: '{child}跟着你起早贪黑，手上很快有了活计。可班主任发来的成绩单，他还是会偷偷看。',
-          voice: '班主任', reply: '会不会太早？孩子心里还想读书。', flag: 'path:work'
+          voice: '班主任', reply: '会不会太早？{child}心里还想读书。', flag: 'path:work'
         },
         {
           id: 'm-path-talk', text: '把家里的收支和两种选择摆上桌，让他自己说',
@@ -2333,8 +2344,8 @@
         {
           id: 'm-letter-zhuxi', text: '续写“诗书不可不读，礼义不可不知。”',
           effects: { learning: 7, integrity: 4, harmony: 0, wealth: 0 },
-          outcome: '你写下朱熹的这句话，让孩子用钢笔誊在扉页。墨迹未干，他已经念出声来。',
-          voice: '孩子', reply: '这一句我会背，也会讲给同学听。', flag: 'letter:zhuxi'
+          outcome: '你写下朱熹的这句话，让{child}用钢笔誊在扉页。墨迹未干，{child}已经念出声来。',
+          voice: '{child}', reply: '这一句我会背，也会讲给同学听。', flag: 'letter:zhuxi'
         },
         {
           id: 'm-letter-lincong', text: '续写“力耕方致足，勤学要成贤。”',
@@ -2476,33 +2487,33 @@
       ]
     },
     {
-      id: 'm-common-wedding', year: '第五年', kicker: '谈婚', title: '孩子谈婚论嫁，彩礼怎么谈？',
-      scene: '孩子谈了个对象，双方开始商量婚事。对方家里按当地风俗提出一笔彩礼，你家的积蓄并不宽裕。',
+      id: 'm-common-wedding', year: '第五年', kicker: '谈婚', title: '{child}谈婚论嫁，彩礼怎么谈？',
+      scene: '{child}谈了个对象，双方开始商量婚事。对方家里按当地风俗提出一笔彩礼，你家的积蓄并不宽裕。',
       quoteId: 'zhen-jiaxun',
       options: [
         {
           id: 'm-common-wedding-open', text: '请两家坐下来把话说开，量力而行，礼金只是心意',
           effects: { harmony: 5, integrity: 3, wealth: -2, learning: 0 },
           outcome: '两家人围着一桌茶，把礼数和家底都摆开。最后定下来的数，没有谁觉得丢了脸。',
-          voice: '孩子的对象', reply: '日子是两个年轻人过，礼数不该变成债。', flag: 'wedding:open'
+          voice: '{child}的对象', reply: '日子是两个年轻人过，礼数不该变成债。', flag: 'wedding:open'
         },
         {
           id: 'm-common-wedding-face', text: '东拼西凑，也要把彩礼撑足',
           effects: { harmony: 1, integrity: -4, wealth: -5, learning: 0 },
           outcome: '彩礼凑足了，婚礼办得体面。可账本上的欠数，要小两口将来一起还。',
-          voice: '孩子', reply: '这钱，我们以后慢慢还。', flag: 'wedding:face'
+          voice: '{child}', reply: '这钱，我们以后慢慢还。', flag: 'wedding:face'
         },
         {
           id: 'm-common-wedding-plan', text: '让两个孩子先拿出自己的打算，再一起定婚事',
           effects: { harmony: 4, learning: 2, wealth: -1, integrity: 0 },
           outcome: '你把一张白纸推给他们：住哪里、怎么挣钱、怎么顾家，都写下来再谈。',
-          voice: '孩子', reply: '我们先把日子说明白，再谈婚礼。', flag: 'wedding:plan'
+          voice: '{child}', reply: '我们先把日子说明白，再谈婚礼。', flag: 'wedding:plan'
         }
       ]
     },
     {
       id: 'm-military-duty', year: '第三年', kicker: '征召', title: '汛情告急，去不去堤上？',
-      scene: '汛期连日暴雨，单位征召有经验的民兵上堤。家里老人刚住院，孩子又小。你退役多年，手机里的通知响了一遍又一遍。',
+      scene: '汛期连日暴雨，单位征召有经验的民兵上堤。家里老人刚住院，{child}又小。你退役多年，手机里的通知响了一遍又一遍。',
       quoteId: 'linjuemin-yongfu',
       options: [
         {
@@ -2526,27 +2537,27 @@
       ]
     },
     {
-      id: 'm-military-school', year: '第四年', kicker: '报考', title: '孩子想考军校，要不要托人？',
-      scene: '孩子成绩不错，决定报考军校。有人说，凭你的老资历打声招呼更稳；孩子却说，想自己考。',
+      id: 'm-military-school', year: '第四年', kicker: '报考', title: '{child}想考军校，要不要托人？',
+      scene: '{child}成绩不错，决定报考军校。有人说，凭你的老资历打声招呼更稳；{child}却说，想自己考。',
       quoteId: 'gan-lian',
       options: [
         {
-          id: 'm-military-school-self', text: '让孩子自己考，考不上明年再来',
+          id: 'm-military-school-self', text: '让{child}自己考，考不上明年再来',
           effects: { integrity: 7, learning: 3, harmony: 1, wealth: 0 },
-          outcome: '孩子把“我要自己考”写在书桌前。你不再打电话，只每晚陪他跑两圈。',
-          voice: '孩子', reply: '考得上是我自己挣的，考不上我也不丢人。', flag: 'school:self'
+          outcome: '{child}把“我要自己考”写在书桌前。你不再打电话，只每晚陪他跑两圈。',
+          voice: '{child}', reply: '考得上是我自己挣的，考不上我也不丢人。', flag: 'school:self'
         },
         {
           id: 'm-military-school-help', text: '托老战友打个招呼，求个稳当',
           effects: { integrity: -7, harmony: -2, wealth: 3, learning: 0 },
-          outcome: '消息很快有了回音，孩子却把录取页面看了很久，没有笑。',
-          voice: '孩子', reply: '我怎么知道，这算不算我自己考上的？', flag: 'school:help'
+          outcome: '消息很快有了回音，{child}却把录取页面看了很久，没有笑。',
+          voice: '{child}', reply: '我怎么知道，这算不算我自己考上的？', flag: 'school:help'
         },
         {
-          id: 'm-military-school-prep', text: '陪孩子查招生简章、练体能，按规矩准备',
+          id: 'm-military-school-prep', text: '陪{child}查招生简章、练体能，按规矩准备',
           effects: { learning: 5, harmony: 3, integrity: 4, wealth: -1 },
           outcome: '你陪他把招生简章一页页读完，把体能训练表贴在门后。',
-          voice: '孩子', reply: '你把路指给我就行，我自己一步一步走。', flag: 'school:prep'
+          voice: '{child}', reply: '你把路指给我就行，我自己一步一步走。', flag: 'school:prep'
         }
       ]
     },
@@ -2653,7 +2664,7 @@
   familySim.chapters = familySim.chapters.concat(familySim.modernChapters);
   familySim.chapters.push({
     id: 'heir', year: '传家', kicker: '传家', title: '家业交到谁的手里？',
-    scene: '孩子已经长大，能独自料理家事了。族中有人劝你早些分家，也有人劝你把手里的田产、铺面再攥紧几年。你望着堂上的太师椅，想把这副担子怎样交下去。',
+    scene: '{child}已经长大，能独自料理家事了。族中有人劝你早些分家，也有人劝你把手里的田产、铺面再攥紧几年。你望着堂上的太师椅，想把这副担子怎样交下去。',
     quoteId: 'chen-fuai',
     options: [
       {
@@ -2676,15 +2687,15 @@
       }
     ]
   }, {
-    id: 'm-heir', year: '传家', kicker: '传家', title: '孩子成人了，家里的担子怎么交？',
-    scene: '孩子已经工作多年，也能独当一面。家里有房、有积蓄，也有一本记了多年的家用账。你想趁自己精神还好，把这些事说清楚。',
+    id: 'm-heir', year: '传家', kicker: '传家', title: '{child}成人了，家里的担子怎么交？',
+    scene: '{child}已经工作多年，也能独当一面。家里有房、有积蓄，也有一本记了多年的家用账。你想趁自己精神还好，把这些事说清楚。',
     quoteId: 'chen-fuai',
     options: [
       {
-        id: 'm-heir-open', text: '把家里的账、养老安排和余钱摊开，和孩子商量着写下来',
+        id: 'm-heir-open', text: '把家里的账、养老安排和余钱摊开，和{child}商量着写下来',
         effects: { integrity: 8, harmony: 10, wealth: -5, learning: 0 },
-        outcome: '你把存折、账单和养老的打算一样样摆在桌上，让孩子也把自己的想法写下来。',
-        voice: '孩子', reply: '把话说清楚，往后我照顾你们、你们照顾我，都不糊涂。', flag: 'heir:divide'
+        outcome: '你把存折、账单和养老的打算一样样摆在桌上，让{child}也把自己的想法写下来。',
+        voice: '{child}', reply: '把话说清楚，往后我照顾你们、你们照顾我，都不糊涂。', flag: 'heir:divide'
       },
       {
         id: 'm-heir-hand', text: '把家里的钥匙和账本交给{child}，让他先担一年的家用',
@@ -2695,8 +2706,8 @@
       {
         id: 'm-heir-hold', text: '先不交底，积蓄和房本仍由自己收着',
         effects: { wealth: 8, harmony: -8, integrity: -4, learning: 0 },
-        outcome: '你还是把存折和房本锁进柜子。孩子没再问，家里却少了几次坐下来谈的机会。',
-        voice: '孩子', reply: '我们不是要争什么，只是想知道家里的难处。', flag: 'heir:hold'
+        outcome: '你还是把存折和房本锁进柜子。{child}没再问，家里却少了几次坐下来谈的机会。',
+        voice: '{child}', reply: '我们不是要争什么，只是想知道家里的难处。', flag: 'heir:hold'
       }
     ]
   });
@@ -2709,7 +2720,7 @@
       {
         id: 'grand-book', text: '把家训摊开，教他先读“诗书不可不读”，再讲做人的道理',
         effects: { learning: 12, integrity: 4, harmony: 0, wealth: -2 },
-        outcome: '你握着孙儿的手，一笔一画写下“读书明理”。孩子也凑过来听，屋里的灯火一直亮到很晚。',
+        outcome: '你握着孙儿的手，一笔一画写下“读书明理”。{child}也凑过来听，屋里的灯火一直亮到很晚。',
         voice: '孙儿', reply: '我记住了，读书是为明理。', flag: 'grand:book'
       },
       {
@@ -2726,15 +2737,15 @@
       }
     ]
   }, {
-    id: 'trial', year: '第 36 年', kicker: '家难', title: '孩子闯了祸，这个家怎么护？',
-    scene: '孩子与人合伙办货，被人做局骗去一大笔本钱。有人劝你卖掉田产替他还债；也有人说，既已成人，就该让他自己担。',
+    id: 'trial', year: '第 36 年', kicker: '家难', title: '{child}闯了祸，这个家怎么护？',
+    scene: '{child}与人合伙办货，被人做局骗去一大笔本钱。有人劝你卖掉田产替他还债；也有人说，既已成人，就该让他自己担。',
     quoteId: 'lig-xingshuai',
     options: [
       {
         id: 'trial-pay', text: '卖掉一部分田产替他还债，再把账目从头理清',
         effects: { harmony: 7, wealth: -11, integrity: 4, learning: 0 },
-        outcome: '你把卖田的银子一笔一笔记在账上，孩子低着头站在旁边。债是还了，家里的地却少了。',
-        voice: '孩子', reply: '这是儿欠下的，往后一定一亩一亩挣回来。', flag: 'trial:pay'
+        outcome: '你把卖田的银子一笔一笔记在账上，{child}低着头站在旁边。债是还了，家里的地却少了。',
+        voice: '{child}', reply: '这是儿欠下的，往后一定一亩一亩挣回来。', flag: 'trial:pay'
       },
       {
         id: 'trial-own', text: '不替他还，只请来族长与中人，让他自己立据承担',
@@ -2750,31 +2761,7 @@
       }
     ]
   }, {
-    id: 'illness', year: '第 41 年', kicker: '病榻', title: '病来如山，银子往哪儿花？',
-    scene: '你偶感风寒，一拖成了重病。郎中开了方子，药价不轻；孩子急着要去城里请名医；你自己却惦记家中的余钱。',
-    quoteId: 'yang-jiaxun',
-    options: [
-      {
-        id: 'illness-care', text: '听郎中和孩子的安排，安心吃药养病',
-        effects: { harmony: 6, wealth: -7, integrity: 1, learning: 0 },
-        outcome: '你听从孩子的话，请了城里的大夫，又按方抓药。床头的小灯亮了一夜，药香慢慢漫了满屋。',
-        voice: '孩子', reply: '银子花了还能再挣，爹娘的身子最要紧。', flag: 'illness:care'
-      },
-      {
-        id: 'illness-thrift', text: '只抓几副便宜药熬着，不愿为这把老骨头多花钱',
-        effects: { wealth: 4, harmony: -5, integrity: 0, learning: 0 },
-        outcome: '药是熬了，病却拖了半月。孩子守在你的床边，红着眼眶劝你，你却直说省下的是家里的钱。',
-        voice: '郎中', reply: '病最怕拖；省钱也得分个时候。', flag: 'illness:thrift'
-      },
-      {
-        id: 'illness-give', text: '请名医来家诊脉，余钱再添一份药，送给族中困难的老人',
-        effects: { integrity: 6, harmony: 6, wealth: -9, learning: 1 },
-        outcome: '城里名医来了，你的病渐渐好转。剩下的药钱，你又让人送给族中两位病着的老人。',
-        voice: '族中老人', reply: '你自己病着，还惦记别人。', flag: 'illness:give'
-      }
-    ]
-  }, {
-    id: 'generation', year: '第 46 年', kicker: '交棒', title: '八旬之年，这担子谁来挑？',
+    id: 'generation', year: '第 41 年', kicker: '交棒', title: '七旬之年，这担子谁来挑？',
     scene: '你已年高，族中要修谱、管公田，许多事还要来问你的主意。孙辈捧着一本新章程站在廊下，等你点头，也等你放手。',
     quoteId: 'chen-yinglian',
     options: [
@@ -2822,63 +2809,39 @@
       }
     ]
   }, {
-    id: 'm-trial', year: '第 36 年', kicker: '家难', title: '孩子创业遇到难关，这个家帮不帮？',
-    scene: '孩子的小店碰上淡季，欠了供货商一笔钱。他想拿家里的房子去抵押；伴侣说不能看着不管；也有人说，成年人该为自己的决定负责。',
+    id: 'm-trial', year: '第 36 年', kicker: '家难', title: '{child}创业遇到难关，这个家帮不帮？',
+    scene: '{child}的小店碰上淡季，欠了供货商一笔钱。他想拿家里的房子去抵押；伴侣说不能看着不管；也有人说，成年人该为自己的决定负责。',
     quoteId: 'lig-xingshuai',
     options: [
       {
         id: 'm-trial-pay', text: '拿养老钱替他周转，但写清借据和归还的日子',
         effects: { harmony: 7, wealth: -11, integrity: 4, learning: 0 },
-        outcome: '你把存折递过去，也把一张借条放在桌上。孩子沉默片刻，郑重签下名字。',
-        voice: '孩子', reply: '这钱是借的，我一定还上。', flag: 'trial:pay'
+        outcome: '你把存折递过去，也把一张借条放在桌上。{child}沉默片刻，郑重签下名字。',
+        voice: '{child}', reply: '这钱是借的，我一定还上。', flag: 'trial:pay'
       },
       {
         id: 'm-trial-own', text: '不拿房子抵押，让他自己承担，你们只在旁边听他说完',
         effects: { integrity: 5, harmony: -5, wealth: 0, learning: 4 },
         outcome: '你把房本放回抽屉，只听他讲完自己的打算。那晚他走的时候，肩头是沉的，腰却是直的。',
-        voice: '孩子', reply: '这回我自己扛；扛不住，再来找你们商量。', flag: 'trial:own'
+        voice: '{child}', reply: '这回我自己扛；扛不住，再来找你们商量。', flag: 'trial:own'
       },
       {
         id: 'm-trial-check', text: '先帮他把账目和合同理清，该还的还，不该认的不认',
         effects: { integrity: 8, learning: 5, harmony: 3, wealth: -3 },
-        outcome: '你戴上老花镜，和孩子把合同一页一页对完，终于找出几笔对不上的账。能谈的谈了，能追的也追回来了。',
+        outcome: '你戴上老花镜，和{child}把合同一页一页对完，终于找出几笔对不上的账。能谈的谈了，能追的也追回来了。',
         voice: '供货商', reply: '账摆到桌面上，总比互相怄气强。', flag: 'trial:check'
       }
     ]
   }, {
-    id: 'm-illness', year: '第 41 年', kicker: '病榻', title: '体检报告出来了，治不治？',
-    scene: '体检报告上添了几项箭头，医生建议住院复查。孩子说别省这份钱；你看着住院单，心里却盘算着家里的积蓄。',
-    quoteId: 'yang-jiaxun',
-    options: [
-      {
-        id: 'm-illness-care', text: '听医生的安排，好好住院复查，也让孩子轮流陪护',
-        effects: { harmony: 6, wealth: -7, integrity: 1, learning: 0 },
-        outcome: '你在医院住了七天，检查做全了，药也定下了。孩子排了陪护的表，谁也没落下。',
-        voice: '孩子', reply: '钱可以再挣，你们的身体只有这一副。', flag: 'illness:care'
-      },
-      {
-        id: 'm-illness-thrift', text: '先买点药自己扛着，不想花那笔检查费',
-        effects: { wealth: 4, harmony: -5, integrity: 0, learning: 0 },
-        outcome: '药盒摆在桌上，复查却一拖再拖。孩子来问了几次，你都说“没事”，却把手里的检查单折了又折。',
-        voice: '医生', reply: '有些病不是靠扛的，越早查越省心。', flag: 'illness:thrift'
-      },
-      {
-        id: 'm-illness-give', text: '该查就查，也替楼里那位独居老人垫一份体检费',
-        effects: { integrity: 6, harmony: 6, wealth: -9, learning: 1 },
-        outcome: '你做完复查，顺手给楼里的独居老人也报了名。几天后，老人拎着两包水果敲开了你家的门。',
-        voice: '邻居', reply: '你自己还病着，倒先想着我。', flag: 'illness:give'
-      }
-    ]
-  }, {
-    id: 'm-generation', year: '第 46 年', kicker: '交棒', title: '家里的大事，还把不把话事权攥在手里？',
-    scene: '你已年近八旬，家里换房、孙辈上学、老屋要不要翻修，孩子总习惯先来问你。孙辈拿着家庭会议的记录本，笑着请你“退居二线”。',
+    id: 'm-generation', year: '第 41 年', kicker: '交棒', title: '家里的大事，还把不把话事权攥在手里？',
+    scene: '你已年过七旬，家里换房、孙辈上学、老屋要不要翻修，{child}总习惯先来问你。孙辈拿着家庭会议的记录本，笑着请你“退居二线”。',
     quoteId: 'chen-yinglian',
     options: [
       {
-        id: 'm-generation-hand', text: '把家里的主事交给孩子，你只提意见，不再事事拍板',
+        id: 'm-generation-hand', text: '把家里的主事交给{child}，你只提意见，不再事事拍板',
         effects: { harmony: 7, learning: 5, integrity: 2, wealth: 0 },
-        outcome: '你从主位挪到一旁，听孩子把家庭会议主持完。有些想法和你不一样，却也有他们的道理。',
-        voice: '孩子', reply: '您肯放手，我们就敢多担一点。', flag: 'generation:hand'
+        outcome: '你从主位挪到一旁，听{child}把家庭会议主持完。有些想法和你不一样，却也有他们的道理。',
+        voice: '{child}', reply: '您肯放手，我们就敢多担一点。', flag: 'generation:hand'
       },
       {
         id: 'm-generation-stay', text: '家里的钱和大主意仍要由你把关，年轻人照着办',
@@ -2889,14 +2852,14 @@
       {
         id: 'm-generation-gift', text: '拿出一笔积蓄给孙辈读书、给家里置办，剩下的事由他们商量',
         effects: { integrity: 6, harmony: 5, learning: 5, wealth: -8 },
-        outcome: '你把一张存单交给孙辈作学费，又留出一笔翻修老屋。孩子一家围坐灯下，把新一年的打算写在纸上。',
-        voice: '孩子', reply: '您把根留住了，剩下的树，我们自己长。', flag: 'generation:gift'
+        outcome: '你把一张存单交给孙辈作学费，又留出一笔翻修老屋。{child}一家围坐灯下，把新一年的打算写在纸上。',
+        voice: '{child}', reply: '您把根留住了，剩下的树，我们自己长。', flag: 'generation:gift'
       }
     ]
   });
 
   familySim.spans = {
-    '50': { id: '50', label: '五十年', stepLabel: '五年一策', afterLabel: '五十年后', years: [1, 6, 11, 16, 21, 26, 31, 36, 41, 46, 50], endOffset: 50 }
+    '50': { id: '50', label: '五十年', stepLabel: '五年一策', afterLabel: '五十年后', years: [1, 6, 11, 16, 21, 26, 31, 36, 41, 46], endOffset: 50 }
   };
   familySim.effectScale = 1;
 
@@ -2906,28 +2869,28 @@
       blurb: '在单位上班，签的是公家的字，守的是自家的心。人情与规矩，常常只隔一张办公桌。',
       startStats: { integrity: 50, learning: 50, harmony: 50, wealth: 50 },
       color: '#4f6474', childName: '小满', childGender: 'girl',
-      chapterIds: ['m-tone', 'm-path', 'm-official-office', 'm-official-gift', 'm-official-protest', 'm-heir', 'm-grand', 'm-trial', 'm-illness', 'm-generation', 'm-letter']
+      chapterIds: ['m-tone', 'm-path', 'm-official-office', 'm-official-gift', 'm-official-protest', 'm-heir', 'm-grand', 'm-trial', 'm-generation', 'm-letter']
     },
     {
       id: 'm-commoner', era: 'modern', name: '街坊人家', seal: '邻', kicker: '普通人的家风',
       blurb: '老小区的日子，楼道、菜场、家长群，一桌热饭里也有大道理。',
       startStats: { integrity: 50, learning: 50, harmony: 50, wealth: 50 },
       color: '#6b7240', childName: '小禾', childGender: 'girl',
-      chapterIds: ['m-tone', 'm-path', 'm-common-lift', 'm-common-flood', 'm-common-wedding', 'm-heir', 'm-grand', 'm-trial', 'm-illness', 'm-generation', 'm-letter']
+      chapterIds: ['m-tone', 'm-path', 'm-common-lift', 'm-common-flood', 'm-common-wedding', 'm-heir', 'm-grand', 'm-trial', 'm-generation', 'm-letter']
     },
     {
       id: 'm-military', era: 'modern', name: '军旅之家', seal: '军', kicker: '军人家庭的家风',
       blurb: '一身军装，一家牵挂；守国与守家，都要有规矩。',
       startStats: { integrity: 50, learning: 50, harmony: 50, wealth: 50 },
       color: '#704b3f', childName: '小骁', childGender: 'boy',
-      chapterIds: ['m-tone', 'm-path', 'm-military-duty', 'm-military-school', 'm-military-honor', 'm-heir', 'm-grand', 'm-trial', 'm-illness', 'm-generation', 'm-letter']
+      chapterIds: ['m-tone', 'm-path', 'm-military-duty', 'm-military-school', 'm-military-honor', 'm-heir', 'm-grand', 'm-trial', 'm-generation', 'm-letter']
     },
     {
       id: 'm-business', era: 'modern', name: '创业之家', seal: '创', kicker: '诚信经营的家风',
       blurb: '一间小店、一家小厂；账要清，路要走正，家才能走得远。',
       startStats: { integrity: 50, learning: 50, harmony: 50, wealth: 50 },
       color: '#3f6070', childName: '小潮', childGender: 'boy',
-      chapterIds: ['m-tone', 'm-path', 'm-business-order', 'm-business-tax', 'm-business-ledger', 'm-heir', 'm-grand', 'm-trial', 'm-illness', 'm-generation', 'm-letter']
+      chapterIds: ['m-tone', 'm-path', 'm-business-order', 'm-business-tax', 'm-business-ledger', 'm-heir', 'm-grand', 'm-trial', 'm-generation', 'm-letter']
     }
   ];
 
@@ -3006,20 +2969,20 @@
       ]
     },
     {
-      id: 'side-school', kicker: '升学宴', title: '孩子拿了奖，谢师宴怎么办？',
-      scene: '孩子考出了好成绩，亲友纷纷道贺。有人提议到大酒楼摆几桌谢师宴，把师长都请上；孩子却悄悄说，不想让家里破费。',
+      id: 'side-school', kicker: '升学宴', title: '{child}拿了奖，谢师宴怎么办？',
+      scene: '{child}考出了好成绩，亲友纷纷道贺。有人提议到大酒楼摆几桌谢师宴，把师长都请上；{child}却悄悄说，不想让家里破费。',
       options: [
         {
           id: 'side-school-home', text: '只摆一桌家常菜，请师长来家里坐坐',
           effects: { harmony: 4, integrity: 1, wealth: -2, learning: 2 },
-          outcome: '一桌家常菜，两杯清茶。师长讲起孩子在学堂里的趣事，笑声从厨房一直传到门外。',
+          outcome: '一桌家常菜，两杯清茶。师长讲起{child}在学堂里的趣事，笑声从厨房一直传到门外。',
           voice: '师长', reply: '这一顿饭不贵重，却比酒席更让人记得住。', flag: 'side:school:home'
         },
         {
           id: 'side-school-big', text: '收下贺礼，大办谢师宴',
           effects: { harmony: 1, integrity: -2, wealth: 4, learning: 0 },
-          outcome: '大酒楼里摆了十桌，礼簿记了一整本。孩子坐在主桌边，一直没怎么说话。',
-          voice: '孩子', reply: '考上是我的事，怎么成了大人们的酒席？', flag: 'side:school:big'
+          outcome: '大酒楼里摆了十桌，礼簿记了一整本。{child}坐在主桌边，一直没怎么说话。',
+          voice: '{child}', reply: '考上是我的事，怎么成了大人们的酒席？', flag: 'side:school:big'
         },
         {
           id: 'side-school-books', text: '不办宴，用这笔钱给孩子们读书的地方添一箱新书',
@@ -3127,8 +3090,8 @@
     }
   ];
   familySim.sideExtras = ['side-loan', 'side-school', 'side-wall', 'side-bridge', 'side-feast', 'side-oldhouse'];
-  familySim.sidePositions = [1, 3, 5, 7, 9];
-  const FAMILY_YEARS_50 = [1, 6, 11, 16, 21, 26, 31, 36, 41, 46, 50];
+  familySim.sidePositions = [1, 3, 5, 7, 8];
+  const FAMILY_YEARS_50 = [1, 6, 11, 16, 21, 26, 31, 36, 41, 46];
   [...familySim.backgrounds, ...familySim.modernBackgrounds].forEach((bg) => {
     bg.chapterIds.forEach((id, i) => {
       const ch = familySim.chapters.find((x) => x.id === id);

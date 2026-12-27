@@ -149,6 +149,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   display: flex; justify-content: space-between; gap: 20px; z-index: 2;
   font-size: 11px; letter-spacing: .12em; color: rgba(240, 224, 196, .4);
 }
+.entry-credit { font-family: var(--font-song); color: rgba(240, 224, 196, .48); letter-spacing: .06em; white-space: nowrap; }
 .webgl-fallback {
   margin-top: 20px; padding: 12px 16px; border-left: 3px solid #cc5b48;
   background: rgba(142, 40, 29, .26); color: #f5e3c5; font-size: 13px; line-height: 1.7;
@@ -1064,6 +1065,8 @@ body.has-interact .controls-hint { display: none !important; }
 .family-player-eval-label { display: block; font-family: var(--font-ui); font-size: 10.5px; letter-spacing: .18em; color: #9a3c2d; }
 #familyPlayerTitle { display: block; margin: 5px 0 4px; font-family: var(--font-kai); font-size: clamp(30px, 4.5vw, 42px); letter-spacing: .1em; color: #2f1e15; }
 #familyPlayerReview { position: relative; margin: 0; font-family: var(--font-song); font-size: 13px; line-height: 1.8; color: #57402f; }
+.family-integrity-warning { position: relative; max-width: 710px; margin: 10px auto 0; padding: 10px 16px 12px; border: 1px solid rgba(157, 55, 40, .38); border-left: 4px solid #9d372f; background: rgba(157, 55, 40, .07); font-family: var(--font-song); font-size: 13.5px; line-height: 1.85; text-align: left; color: #6b2c23; }
+.family-integrity-warning::before { content: '家风劝诫'; display: block; margin-bottom: 3px; font-family: var(--font-kai); font-size: 16px; font-weight: 700; letter-spacing: .08em; color: #982e22; }
 
 /* =========================================================
    巡堂小使 · 形象选择
@@ -1476,6 +1479,7 @@ body.has-interact .controls-hint { display: none !important; }
   .entry-resume { font-size: 11px; max-width: 130px; line-height: 1.5; }
   .entry-links { margin-top: 19px; font-size: 12px; gap: 9px; }
   .entry-bottom { left: 22px; right: 22px; bottom: 18px; flex-direction: column; gap: 3px; font-size: 10px; letter-spacing: .06em; }
+  .entry-credit { font-size: 9.5px; letter-spacing: .02em; }
   .entry-bottom span:last-child { display: none; }
   .webgl-fallback { margin-top: 16px; }
   .toast { font-size: 12px; padding: 9px 13px; }

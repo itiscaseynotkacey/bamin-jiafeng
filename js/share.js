@@ -255,10 +255,16 @@
     ctx.font = '700 ' + pt + 'px ' + KAI;
     ctx.fillStyle = RED;
     ctx.fillText(m.playerTitle || '', W / 2, 687);
-    const rl = wrapText(ctx, m.review || '', 820, 3);
-    fillLines(ctx, rl, W / 2, 736, 25, 37, '#5d4532', SONG, '500', 'center');
+    const hasIntegrityWarning = !!m.integrityWarning;
+    const reviewText = (m.review || '') + (hasIntegrityWarning ? '\n' + m.integrityWarning : '');
+    const reviewSize = hasIntegrityWarning ? 19 : 25;
+    const reviewLead = hasIntegrityWarning ? 27 : 37;
+    ctx.font = '500 ' + reviewSize + 'px ' + SONG;
+    const rl = wrapText(ctx, reviewText, 820, hasIntegrityWarning ? 4 : 3);
+    fillLines(ctx, rl, W / 2, 736, reviewSize, reviewLead, hasIntegrityWarning ? '#792f24' : '#5d4532', SONG, '500', 'center');
     // stats panel
-    const sx = 90, sy = 824, sw = 900, sh = 156;
+    const sy = hasIntegrityWarning ? 736 + rl.length * reviewLead + 8 : 824;
+    const sx = 90, sw = 900, sh = 156;
     ctx.fillStyle = 'rgba(255,249,235,.5)';
     rr(ctx, sx, sy, sw, sh, 10);
     ctx.fill();

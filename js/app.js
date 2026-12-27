@@ -34,7 +34,7 @@
   const FAMILY_SIDE_BY_ID = {};
   FAMILY_SIDE_EVENTS.forEach((e) => { FAMILY_SIDE_BY_ID[e.id] = e; });
   const FAMILY_SIDE_EXTRAS = FAMSIM && FAMSIM.sideExtras ? FAMSIM.sideExtras : [];
-  const FAMILY_SIDE_POSITIONS = FAMSIM && FAMSIM.sidePositions ? FAMSIM.sidePositions : [1, 3, 5, 7, 9];
+  const FAMILY_SIDE_POSITIONS = FAMSIM && FAMSIM.sidePositions ? FAMSIM.sidePositions : [1, 3, 5, 7, 8];
   let familySpanPreference = '50';
   const FAMILY_CHAPTER_BY_ID = {};
   if (FAMSIM) (FAMSIM.chapters || []).forEach((c) => { FAMILY_CHAPTER_BY_ID[c.id] = c; });
@@ -220,7 +220,7 @@
       'calligraphyCanvas', 'artCaption', 'saveArtBtn', 'shareArtBtn', 'copyCaptionBtn',
       'familyModal', 'familyClose', 'familyTitle', 'familyLede', 'familyStats', 'familyIntro', 'familyStartBtn',
       'familyIntroCopy', 'familyNote', 'familyBackground', 'familyBackgroundCards', 'familyRandomBtn', 'familyBackBtn', 'familyEraSwitch',
-      'familyPortrait', 'familyEndingPortrait', 'familyPlayerTitle', 'familyPlayerReview',
+      'familyPortrait', 'familyEndingPortrait', 'familyPlayerTitle', 'familyPlayerReview', 'familyIntegrityWarning',
       'familySeen', 'familyPlay', 'familyEvent', 'familyEventTitle', 'familyProgress', 'familyScene', 'familyQuote',
       'familyQuoteText', 'familyQuoteBy', 'familyOptions', 'familyOutcome', 'familyOutcomeProgress', 'familyChoiceMade',
       'familyOutcomeText', 'familyOutcomeVoice', 'familyOutcomeReply', 'familyOutcomeDelta', 'familyContinueBtn',
@@ -2169,7 +2169,7 @@
     const id = String(span || familySpanPreference || '50');
     if (spans && spans[id]) return spans[id];
     if (spans && spans['50']) return spans['50'];
-    return { id: '50', label: '五十年', stepLabel: '五年一策', afterLabel: '五十年后', years: [1, 6, 11, 16, 21, 26, 31, 36, 41, 46, 50], endOffset: 50 };
+    return { id: '50', label: '五十年', stepLabel: '五年一策', afterLabel: '五十年后', years: [1, 6, 11, 16, 21, 26, 31, 36, 41, 46], endOffset: 50 };
   }
 
   function familyCurrentYear() {
@@ -2481,6 +2481,19 @@
     return 'shoucheng';
   }
 
+  function familyIntegrityWarning(endingId, stats) {
+    const scoreRaw = stats && Number(stats.integrity);
+    const score = Number.isFinite(scoreRaw) ? Math.round(scoreRaw) : 50;
+    const limits = (FAMSIM && FAMSIM.integrityWarningThresholds) || { remind: 60, danger: 55 };
+    if (score >= limits.remind) return '';
+    const warnings = (FAMSIM && FAMSIM.integrityWarnings) || {};
+    const tail = warnings[endingId] || (FAMSIM && FAMSIM.integrityWarningFallback) || '请先把“清正仁义”重新立起来，再谈书香、和顺与家业。';
+    const head = score < limits.danger
+      ? '家风告急：家风（清正仁义）只有 ' + score + ' 分，低于 ' + limits.danger + ' 分的底线。'
+      : '家风提醒：家风（清正仁义）只有 ' + score + ' 分，低于 ' + limits.remind + ' 分的提醒线。';
+    return head + tail;
+  }
+
   function continueFamily() {
     if (!FAMSIM || !state.family || state.modal !== 'family') return;
     const f = state.family;
@@ -2533,15 +2546,19 @@
     el.familyEndingKicker.textContent = (bg.name ? bg.name + ' · ' : '') + e.kicker;
     el.familyEndingTitle.textContent = e.title;
     el.familyEndingSub.textContent = e.sub;
-    el.familyEndingDesc.textContent = e.desc;
-    el.familyEndingLetter.textContent = e.letter;
+    el.familyEndingDesc.textContent = familyGenderText(e.desc);
+    el.familyEndingLetter.textContent = familyGenderText(e.letter);
     const judgment = (FAMSIM.playerTitles && FAMSIM.playerTitles[e.id]) || { title: '当家家长', review: '这一回，你用自己的选择撑起了这个家。' };
     el.familyPlayerTitle.textContent = judgment.title;
-    const reviewText = (bg.name ? '这一世，你是' + bg.name + '的家长。' : '') + judgment.review;
+    const reviewText = (bg.name ? '这一世，你是' + bg.name + '的家长。' : '') + familyGenderText(judgment.review);
     el.familyPlayerReview.textContent = reviewText;
+    const integrityWarning = familyIntegrityWarning(e.id, f.stats);
+    el.familyIntegrityWarning.textContent = integrityWarning;
+    el.familyIntegrityWarning.hidden = !integrityWarning;
     state.lastEnding = {
       endingId: e.id, endingTitle: e.title, endingKicker: e.kicker, endingSub: e.sub,
       backgroundName: bg.name || '', playerTitle: judgment.title, review: reviewText,
+      integrityWarning: integrityWarning,
       stats: Object.assign({}, f.stats), era: f.era === 'modern' ? 'modern' : 'ancient',
       span: f.span, spanLabel: familySpanConfig(f.span).label
     };
@@ -3062,6 +3079,7 @@
         endingKicker: (e.backgroundName ? e.backgroundName + ' · ' : '') + e.endingKicker,
         endingTitle: e.endingTitle, endingSub: e.endingSub,
         playerTitle: e.playerTitle, review: e.review,
+        integrityWarning: e.integrityWarning || '',
         spanLabel: spanCfg.label,
         stats: FAMSIM.stats.map((s) => ({ label: s.label, value: e.stats[s.key] }))
       });
