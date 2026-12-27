@@ -34,8 +34,8 @@
   const FAMILY_SIDE_BY_ID = {};
   FAMILY_SIDE_EVENTS.forEach((e) => { FAMILY_SIDE_BY_ID[e.id] = e; });
   const FAMILY_SIDE_EXTRAS = FAMSIM && FAMSIM.sideExtras ? FAMSIM.sideExtras : [];
-  const FAMILY_SIDE_POSITIONS = FAMSIM && FAMSIM.sidePositions ? FAMSIM.sidePositions : [1, 3, 5, 6];
-  let familySpanPreference = '30';
+  const FAMILY_SIDE_POSITIONS = FAMSIM && FAMSIM.sidePositions ? FAMSIM.sidePositions : [1, 3, 5, 7, 9];
+  let familySpanPreference = '50';
   const FAMILY_CHAPTER_BY_ID = {};
   if (FAMSIM) (FAMSIM.chapters || []).forEach((c) => { FAMILY_CHAPTER_BY_ID[c.id] = c; });
   const COURTYARD = D.courtyard || null;
@@ -219,7 +219,7 @@
       'drawSignNo', 'drawQuoteText', 'drawQuoteBy', 'drawQuoteNote', 'drawSourceLink', 'composeBtn', 'drawAgainBtn', 'artAgainBtn',
       'calligraphyCanvas', 'artCaption', 'saveArtBtn', 'shareArtBtn', 'copyCaptionBtn',
       'familyModal', 'familyClose', 'familyTitle', 'familyLede', 'familyStats', 'familyIntro', 'familyStartBtn',
-      'familyIntroCopy', 'familyNote', 'familyBackground', 'familyBackgroundCards', 'familyRandomBtn', 'familyBackBtn', 'familyEraSwitch', 'familySpanSwitch',
+      'familyIntroCopy', 'familyNote', 'familyBackground', 'familyBackgroundCards', 'familyRandomBtn', 'familyBackBtn', 'familyEraSwitch',
       'familyPortrait', 'familyEndingPortrait', 'familyPlayerTitle', 'familyPlayerReview',
       'familySeen', 'familyPlay', 'familyEvent', 'familyEventTitle', 'familyProgress', 'familyScene', 'familyQuote',
       'familyQuoteText', 'familyQuoteBy', 'familyOptions', 'familyOutcome', 'familyOutcomeProgress', 'familyChoiceMade',
@@ -786,7 +786,7 @@
         if (eyebrow) eyebrow.textContent = isChair ? '已走近太师椅' : '已走近签筒';
         el.interactName.textContent = isChair ? '太师椅 · 坐一日家长' : '家风签筒 · 抽一支家风签';
         el.interactBtn.innerHTML = (isChair ? '入座' : '抽签') + ' <span class="keycap">E</span>';
-        tag.innerHTML = '<span class="tag-seal">' + (isChair ? '座' : '签') + '</span><span>' + (isChair ? '太师椅 · 当家二三十年' : '家风签筒') + '</span>' +
+        tag.innerHTML = '<span class="tag-seal">' + (isChair ? '座' : '签') + '</span><span>' + (isChair ? '太师椅 · 当家五十年' : '家风签筒') + '</span>' +
           (state.touch ? '' : '<span class="tag-key">E · ' + (isChair ? '入座' : '抽签') + '</span>');
       }
       tag.style.display = 'inline-flex';
@@ -1978,7 +1978,7 @@
   }
 
   /* =========================================================
-   *  太师椅 · 当家二三十年
+   *  太师椅 · 当家五十年
    * ========================================================= */
   const FAMILY_OPTION_MARKS = ['甲', '乙', '丙'];
 
@@ -1991,7 +1991,7 @@
     state.family = {
       stage: 'intro',
       era: state.avatar && state.avatar.era === 'modern' ? 'modern' : 'ancient',
-      span: familySpanPreference || '30',
+      span: familySpanPreference || '50',
       backgroundId: null, round: 0, stats: Object.assign({}, FAMSIM.startStats),
       chosen: [], flags: {}, endingId: null, lastDeltas: null,
       sideQueue: [], sideCursor: 0, sideAt: FAMILY_SIDE_POSITIONS.slice()
@@ -2051,12 +2051,6 @@
     const era = state.family && state.family.era === 'modern' ? 'modern' : 'ancient';
     el.familyEraSwitch.querySelectorAll('[data-family-era]').forEach((b) => {
       const on = b.getAttribute('data-family-era') === era;
-      b.classList.toggle('is-active', on);
-      b.setAttribute('aria-pressed', String(on));
-    });
-    const spanNow = String((state.family && state.family.span) || familySpanPreference || '30');
-    if (el.familySpanSwitch) el.familySpanSwitch.querySelectorAll('[data-family-span]').forEach((b) => {
-      const on = b.getAttribute('data-family-span') === spanNow;
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-pressed', String(on));
     });
@@ -2123,7 +2117,7 @@
       bg = pool[Math.floor(Math.random() * pool.length)];
     }
     if (!bg) return;
-    familySpanPreference = String((state.family && state.family.span) || familySpanPreference || '30');
+    familySpanPreference = String((state.family && state.family.span) || familySpanPreference || '50');
     state.family = {
       stage: 'play', era: era, span: familySpanPreference, backgroundId: bg.id, round: 0,
       stats: Object.assign({}, bg.startStats), chosen: [], flags: {}, endingId: null, lastDeltas: null,
@@ -2172,10 +2166,10 @@
 
   function familySpanConfig(span) {
     const spans = FAMSIM && FAMSIM.spans ? FAMSIM.spans : null;
-    const id = String(span || familySpanPreference || '30');
+    const id = String(span || familySpanPreference || '50');
     if (spans && spans[id]) return spans[id];
-    if (spans) return spans['30'] || spans['20'] || null;
-    return { id: '30', label: '三十年', stepLabel: '五年一策', afterLabel: '三十年后', years: [1, 6, 11, 16, 21, 26, 30], endOffset: 30 };
+    if (spans && spans['50']) return spans['50'];
+    return { id: '50', label: '五十年', stepLabel: '五年一策', afterLabel: '五十年后', years: [1, 6, 11, 16, 21, 26, 31, 36, 41, 46, 50], endOffset: 50 };
   }
 
   function familyCurrentYear() {
@@ -2206,13 +2200,21 @@
 
   function buildFamilySideQueue() {
     if (!FAMILY_SIDE_EVENTS.length) return [];
-    return shuffleList(FAMILY_SIDE_EVENTS.map((e) => e.id)).slice(0, Math.min(4, FAMILY_SIDE_EVENTS.length));
+    return shuffleList(FAMILY_SIDE_EVENTS.map((e) => e.id)).slice(0, Math.min(5, FAMILY_SIDE_EVENTS.length));
   }
 
   function familyFigureSvg(x, scale, o) {
     const age = o.age || (o.child ? 8 : 32);
     const baseHair = o.hair || '#241a16';
-    const hair = (!o.child && age >= 35) ? (age >= 37 ? '#5c5751' : '#403933') : baseHair;
+    let hair = baseHair;
+    if (!o.child) {
+      if (age >= 72) hair = '#e9e4d8';
+      else if (age >= 55) hair = '#b9b2a6';
+      else if (age >= 42) hair = '#817a73';
+      else if (age >= 37) hair = '#5c5751';
+      else if (age >= 35) hair = '#403933';
+    }
+    const browColor = age >= 60 ? '#c8c1b2' : '#2b1c17';
     const skin = o.skin || '#f1c39d';
     const robe = o.robe || '#756b58';
     const robeDark = o.robeDark || '#544031';
@@ -2252,7 +2254,13 @@
       : '<path d="M-31 -24 Q0 -17 31 -24" fill="none" stroke="' + accent + '" stroke-width="6"/>';
     const ageMarks = (!o.child && age >= 35)
       ? '<path d="M-27 -97 l-4 -2 M-27 -94 l-4 2 M27 -97 l4 -2 M27 -94 l4 2" fill="none" stroke="#7d5a40" stroke-width="1.1" stroke-linecap="round" opacity=".55"/>' +
-        '<path d="M-12 -113 Q0 -110 12 -113" fill="none" stroke="#8b6548" stroke-width="1" opacity=".32"/>'
+        '<path d="M-12 -113 Q0 -110 12 -113" fill="none" stroke="#8b6548" stroke-width="1" opacity=".32"/>' +
+        (age >= 55 ? '<path d="M-21 -82 q3 2 6 0 M21 -82 q-3 2 -6 0 M-15 -78 q3 2 6 0 M15 -78 q-3 2 -6 0" fill="none" stroke="#8b6548" stroke-width="1" stroke-linecap="round" opacity=".5"/>' : '')
+      : '';
+    const cane = (!o.child && age >= 65)
+      ? '<path d="M38 -32 Q46 -39 43 -65" fill="none" stroke="#6e4f36" stroke-width="3.2" stroke-linecap="round"/>' +
+        '<path d="M43 -65 q-7 -4 -11 1" fill="none" stroke="#6e4f36" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M42 -32 L46 1" fill="none" stroke="#6e4f36" stroke-width="3.2" stroke-linecap="round"/>'
       : '';
     return '<g transform="translate(' + x + ' 228) scale(' + scale + ')">' +
       '<ellipse cx="0" cy="1" rx="44" ry="5.5" fill="rgba(45,27,14,.16)"/>' +
@@ -2270,9 +2278,9 @@
       '<path d="M27 -103 Q31 -86 26 -74" fill="none" stroke="' + hair + '" stroke-width="7" stroke-linecap="round"/>' +
       top +
       '<circle cx="-10" cy="-95" r="2.8" fill="#221713"/><circle cx="10" cy="-95" r="2.8" fill="#221713"/>' +
-      '<path d="M-16 -104 Q-10 -108 -4 -104 M4 -104 Q10 -108 16 -104" fill="none" stroke="#2b1c17" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<path d="M-16 -104 Q-10 -108 -4 -104 M4 -104 Q10 -108 16 -104" fill="none" stroke="' + browColor + '" stroke-width="1.8" stroke-linecap="round"/>' +
       '<ellipse cx="-18" cy="-86" rx="6" ry="3.3" fill="#e7a18c" opacity=".45"/><ellipse cx="18" cy="-86" rx="6" ry="3.3" fill="#e7a18c" opacity=".45"/>' +
-      mouth + glasses + patch + coin + book + ageMarks +
+      mouth + glasses + patch + coin + book + cane + ageMarks +
       '</g>';
   }
 
@@ -2464,12 +2472,12 @@
   }
 
   function resolveFamilyEnding(stats) {
-    if (stats.integrity >= 85 && stats.learning >= 80) return 'qingfeng';
-    if (stats.harmony >= 85) return 'renli';
-    if (stats.learning >= 82) return 'shuxiang';
-    if (stats.wealth >= 82 && stats.integrity < 50) return 'fuershi';
-    if (stats.wealth >= 75) return 'qinye';
-    if (stats.harmony < 50 && stats.integrity < 50) return 'fengyu';
+    if (stats.harmony < 55 && stats.integrity < 55) return 'fengyu';
+    if (stats.integrity >= 99 && stats.learning >= 83) return 'qingfeng';
+    if (stats.harmony >= 90) return 'renli';
+    if (stats.learning >= 86) return 'shuxiang';
+    if (stats.wealth >= 78 && stats.integrity < 50) return 'fuershi';
+    if (stats.wealth >= 62) return 'qinye';
     return 'shoucheng';
   }
 
@@ -3339,18 +3347,6 @@
       state.family.era = era;
       renderFamilyBackgrounds();
       const next = el.familyEraSwitch.querySelector('[data-family-era="' + era + '"]');
-      if (next) next.focus({ preventScroll: true });
-      if (audio) audio.ui();
-    });
-    el.familySpanSwitch.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-family-span]');
-      if (!b || !state.family || state.family.stage !== 'background') return;
-      const span = b.getAttribute('data-family-span') === '20' ? '20' : '30';
-      if (String(state.family.span) === span) return;
-      state.family.span = span;
-      familySpanPreference = span;
-      renderFamilyBackgrounds();
-      const next = el.familySpanSwitch.querySelector('[data-family-span="' + span + '"]');
       if (next) next.focus({ preventScroll: true });
       if (audio) audio.ui();
     });
