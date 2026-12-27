@@ -3,12 +3,14 @@
 > 在线试玩：<https://itiscaseynotkacey.github.io/bamin-jiafeng/>
 >
 > 网页制作人：许奕昕。本网页系福建师范大学纪检监察学院硕士班团支部团立项系列成果之一。
+>
+> 游玩统计（运营用）：<https://itiscaseynotkacey.github.io/bamin-jiafeng/stats.html>
 
 一款可以直接在浏览器里打开和游玩的 3D 家风文化互动小游戏。玩家先为**巡堂小使**选**古代或现代**与装扮（两个年代各四套装扮；男孩/女孩、长发/短发；眼镜只在现代选项里），再在**六坊一斋一院**之间往来：闽都坊（福州）、闽东坊（宁德）、闽北坊（南平）、闽中坊（莆田·三明）、闽南坊（厦门·漳州·泉州）、闽西坊（龙岩）、翰墨斋、榕荫庭院。六坊共二十三卷先贤、六十九则故事；每坊二至六人，画像挂在东西南北四面墙。**榕荫庭院**改为白天的榕树庭院，另有十八位福建家风人物轮换来客：古代来客穿长衫冠帽，近现代来客换外套长裤。每次三位，走近聊，听他们讲有出处的家训；点右上角“遇”翻开访客簿，可自己选一位，也可让清风随机遇见。新增的**八闽家风人物谱**按九个设区市收齐三十位人物（含近现代十三位）。六坊之外还有一间**翰墨斋**：一方书案、几竿毛笔、一只家风签筒——抽一支有出处的家风签，写一幅可以保存和分享的书法。书案后还有一把**太师椅**：先选古代或现代，再选或随机抽一门家世（古代四种、现代四种），直接走完五十年主线（五年一策），还从八桩随机家事里遇到五桩；家人一年年变老，孩子从 6 岁长到 56 岁，最后收下家族结局和你的玩家评价称号。
 
 每卷可以读三页故事、答一道“家风小考”、收一枚主题家风印；走近画像时还能**与画像同框合影**。林则徐、沈葆桢、林觉民、黄道周等十五位先贤的卷轴旁别着可点击的“家书”，共 18 封（部分为节录），可以展信细读。集齐二十三枚印后，可以生成并保存一张“家风传承人”证书。
 
-没有任何外部图片、字体、音频或接口请求；3D 场景、人物画像、合影相片、书法作品、印章、证书与古筝式环境音全部由当前文件夹里的代码生成。断网、直接双击 `index.html` 也能玩。
+除了一份匿名游玩计数请求，没有任何外部图片、字体、音频、内容或接口请求；计数请求失败也不影响游戏。3D 场景、人物画像、合影相片、书法作品、印章、证书与古筝式环境音全部由当前文件夹里的代码生成。断网、直接双击 `index.html` 也能玩，离线时不会发计数请求。
 
 ## 画面预览
 
@@ -111,6 +113,15 @@ python3 -m http.server 4173
 - **Cloudflare Pages / Vercel** 也可用同样的“上传静态文件”方式，不需要任何命令。
 
 > 注意：直接双击本地 `index.html` 的 `file://` 地址只能自己看，发给别人打不开。存档保存在每位访问者自己的浏览器 `localStorage` 里，按域名区分，不上传服务器；换域名不会自动继承旧域名下的进度。更新游戏时，重新上传整个文件夹即可，GitHub Pages 要等一小会儿刷新缓存。
+
+## 匿名游玩统计
+
+上线后接入了一份不设账号、不设 Cookie 的极简游玩计数。运营查看页：<https://itiscaseynotkacey.github.io/bamin-jiafeng/stats.html>（不放在游戏入口中，带 `noindex`）。
+
+- `js/analytics.js` 在游戏页加载：每次打开页面给 `baminjiafenglu-pageviews` 加 1；点击“入堂寻风”给 `baminjiafenglu-plays` 加 1。第一次进入游戏的浏览器会另给 `baminjiafenglu-players` 加 1（用本机 localStorage 的 `bamin_jiafeng_player_counted_v1` 去重，因此是近似人数）；走到家族结局时再给 `baminjiafenglu-family-endings` 加 1。
+- 计数通过 Abacus 的公共计数 API（`abacus.jasoncameron.dev`，GET 即 +1）完成，不需要后端或登录，没有发任何姓名、进度、UID。和任何网页请求一样，服务方仍会看到常规的 HTTP 访问 IP；页面不设 Cookie 或第三方广告。
+- `file://`、localhost 和自动化浏览器默认不计数；可在页面地址后加 `?analytics=1` 强制开启做验证。计数接口失效时只静默跳过，不影响阅读和游戏。
+- 统计页直接读取四个计数并显示“页面打开次数 / 入堂游玩次数 / 玩过的人数 / 走到家族结局的次数”；数据从 2026-12-27 上线后开始累计，之前没有记录。玩过人数按浏览器去重，清缓存或换设备会重新计，因此只能当近似值。
 
 ## 怎么玩
 
@@ -562,6 +573,8 @@ bamin-jiafeng/
 ├─ js/audio.js             # Web Audio 合成的五声音阶环境音、提示音与结算庆祝音
 ├─ js/share.js             # 1080×1440 分享图排版：巡堂 / 故事 / 合影 / 结局 / 证书 + 二维码
 ├─ js/app.js               # 开场形象、卷轴、家书、合影、换区域、抽签、古今八家世五十年与随机支线、庭院访客簿、人物谱、分享与存档
+├─ js/analytics.js         # 匿名游玩计数：页面打开、入堂、玩过的人（本机去重）、家族结局
+├─ stats.html              # 运营用游玩统计页（noindex，读取四个计数）
 ├─ vendor/three.min.js     # Three.js r160（本地打包，MIT）
 ├─ vendor/qrcodegen.js     # Project Nayuki QR Code generator（MIT，随包本地运行）
 ├─ vendor/QR-CODE-LICENSE.txt
@@ -584,7 +597,7 @@ bamin-jiafeng/
 - 家书在 3D 中显示为卷轴右下角别着的小信（同时进入射线检测），并在互动栏、卷轴阅读页与快捷键中提供入口。
 - 截图分享由 `HallScene.captureViewShot()` 直接渲染当前 WebGL 画面；`share.js` 的 `BaminShare.compose()` 将画面、引文、链接与本地生成的二维码排成 1080×1440 分享图。`state.lastStory`、`state.lastSelfie`、`state.lastEnding` 分别保存最近读过的一页、上次合影和上次家族结局；`#shareModal` 与底层弹层可叠加，`Esc` 回到原来的卷轴 / 合影 / 证书 / 结局。
 - 桌面端使用 2048 阴影贴图，移动端自动降为 1024；`prefers-reduced-motion` 下关闭漂浮粒子与长动画。
-- 本地存储键：`bamin_jiafeng_seals_v1`（已收家风印）、`bamin_jiafeng_room_v1`（当前所在区域，含翰墨斋与榕荫庭院）、`bamin_jiafeng_holder_v1`（证书名字）、`bamin_jiafeng_sound_v1`（声音开关）、`bamin_jiafeng_guide_v1`（是否看过引导）、`bamin_jiafeng_draw_seen_v1`（抽过的家风签）、`bamin_jiafeng_family_endings_v1`（已见家族结局）、`bamin_jiafeng_avatar_v1`（巡堂小使形象）、`bamin_jiafeng_courtyard_met_v1`（已遇庭院来客）。
+- 本地存储键：`bamin_jiafeng_seals_v1`（已收家风印）、`bamin_jiafeng_room_v1`（当前所在区域，含翰墨斋与榕荫庭院）、`bamin_jiafeng_holder_v1`（证书名字）、`bamin_jiafeng_sound_v1`（声音开关）、`bamin_jiafeng_guide_v1`（是否看过引导）、`bamin_jiafeng_draw_seen_v1`（抽过的家风签）、`bamin_jiafeng_family_endings_v1`（已见家族结局）、`bamin_jiafeng_avatar_v1`（巡堂小使形象）、`bamin_jiafeng_courtyard_met_v1`（已遇庭院来客）、`bamin_jiafeng_player_counted_v1`（本机是否已计入“玩过的人数”）。
 - 无障碍：原生 `button`、对话框 `role="dialog"` / `aria-modal`、弹层焦点约束、Esc 关闭、键盘可完成开场形象 / 换区域 / 阅卷 / 家书 / 合影 / 抽签 / 当家 / 家世选择 / 庭院对话 / 证书下载；WebGL 不可用时自动降级到印谱阅读模式。
 
 ## 验证记录
@@ -610,6 +623,8 @@ bamin-jiafeng/
 - 62 个来源链接逐一用 curl（桌面 Chrome UA）检查，均返回 HTTP 200；新增十一卷的 5 个补链见“六坊新增十一卷 · 来源”，原有庭院来客与先贤来源仍见相邻章节。预览图共 39 张，均由实际运行画面截取。
 - 人物谱：从开场页与“八闽家风图”底部两个入口都能打开；九个城市标签人数为 5/3/2/4/4/3/2/3/4，合计 30 位（古代 17、近现代 13；六坊卷轴 23、庭院来客 18，11 位两处都有）；莆田含蔡襄、江春霖、陈文龙、林兰英，龙岩含邓子恢、张鼎丞，九市均有。
 - 截图分享：HUD“享”按钮截下此刻并在浏览器中生成 1080×1440 分享图；「此刻巡堂」「人物故事」「最近合影」「家族结局」「传承证书」五种素材都实际生成并检查；二维码与链接显示正常。证书页（`completeShareBtn`）与家族结局页（`familyShareBtn`）都能打开分享工坊并下载 PNG，复制文案与下载文件名正常。`celebrate()` 在两处结算界面均被调用且无报错。手机 390×844 下右上角 5 个按钮不溢出，分享弹层可滚动完成操作；844×390 横屏也可打开。
+
+- 游玩统计：用 Playwright 拦截 Abacus 请求做集成测试：加载 `?analytics=1` 后产生 pageviews；点“入堂寻风”产生 plays 与 players；刷新再进入只再产生 pageviews/plays，不重复 players；触发 `bamin:family-ended` 后产生 endings；`stats.html` 四个数字与接口返回值一致，无 console error。普通（localhost / webdriver / file://）不计数；线上上线后以实际计数页为准。
 
 ## 许可
 

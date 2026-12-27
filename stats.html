@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#1b1511">
+  <title>游玩统计 · 八闽家风录</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%239d2c22'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23f4deb7' font-family='KaiTi,serif'%3E闽%3C/text%3E%3C/svg%3E">
+  <style>
+    :root { color-scheme: light; --ink:#2f1e15; --muted:#79604b; --red:#9a2c22; --gold:#d3a95f; --paper:#f4e8ce; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; padding:28px 18px; color:var(--ink);
+      background: radial-gradient(ellipse at 20% 0%, #413226 0, #1d1713 48%, #0e0c0a 100%);
+      font-family:"Songti SC","STSong","Noto Serif SC",serif; }
+    main { width:min(820px,100%); margin:0 auto; padding:30px 34px 28px; border:1px solid rgba(210,171,111,.45);
+      border-radius:5px; background:linear-gradient(145deg,#f8edda,#e9d7b9); box-shadow:0 24px 70px rgba(0,0,0,.4); }
+    .eyebrow { margin:0 0 7px; font-family:"Kaiti SC","STKaiti",serif; font-size:13px; letter-spacing:.2em; color:var(--red); }
+    h1 { margin:0; font-family:"Kaiti SC","STKaiti",serif; font-size:clamp(36px,7vw,58px); font-weight:700; letter-spacing:.09em; }
+    .lede { margin:12px 0 0; color:var(--muted); font-size:15px; line-height:1.8; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:25px 0 16px; }
+    .card { padding:18px 20px 16px; border:1px solid rgba(133,94,53,.28); border-top:3px solid var(--red);
+      border-radius:3px; background:rgba(255,249,236,.46); }
+    .label { margin:0 0 5px; font-size:13px; letter-spacing:.08em; color:#80533c; }
+    .value { margin:0; font-family:"Kaiti SC","STKaiti",serif; font-size:clamp(36px,8vw,56px); line-height:1.1; font-weight:700; color:var(--red); font-variant-numeric:tabular-nums; }
+    .sub { margin:7px 0 0; font-size:12px; line-height:1.65; color:#876e58; }
+    .actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:14px; }
+    button { padding:9px 17px; border:1px solid var(--red); border-radius:2px; background:var(--red); color:#f9e8c6; font:inherit; font-size:15px; cursor:pointer; }
+    button:hover { filter:brightness(1.08); }
+    button:disabled { opacity:.55; cursor:wait; }
+    .back { color:#82402f; text-decoration:none; border-bottom:1px solid rgba(130,64,47,.4); font-size:14px; }
+    #status { min-height:1.5em; margin:15px 0 0; font-size:13px; color:#755d49; }
+    .notes { margin:19px 0 0; padding:14px 16px; border-left:3px solid rgba(154,44,34,.55); background:rgba(157,119,69,.09); }
+    .notes h2 { margin:0 0 7px; font-family:"Kaiti SC","STKaiti",serif; font-size:18px; letter-spacing:.05em; }
+    .notes p { margin:5px 0; font-size:12.5px; line-height:1.75; color:#74604d; }
+    .source { margin-top:14px; font-size:11.5px; color:#92785d; word-break:break-all; }
+    @media (max-width:560px) { body { padding:14px 10px; } main { padding:24px 18px 22px; } .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">八闽家风录 · 运营页</p>
+  <h1>游玩统计</h1>
+  <p class="lede">只累计次数，不记录姓名、进度、设备标识或 UID，也不设广告追踪 Cookie。这个页面只给关心数据的人看，不出现于游戏入口。</p>
+
+  <section class="grid" aria-live="polite">
+    <article class="card"><p class="label">页面打开次数</p><p class="value" id="v-pageviews">—</p><p class="sub">每次打开页面计数，刷新会增加</p></article>
+    <article class="card"><p class="label">入堂游玩次数</p><p class="value" id="v-plays">—</p><p class="sub">点击“入堂寻风”的次数</p></article>
+    <article class="card"><p class="label">玩过的人数</p><p class="value" id="v-players">—</p><p class="sub">同一浏览器只计一次，可近似看作玩过的人数；清缓存或换设备会重新计</p></article>
+    <article class="card"><p class="label">走到家族结局的次数</p><p class="value" id="v-endings">—</p><p class="sub">每走完一轮五十年家族模拟计一次</p></article>
+  </section>
+
+  <div class="actions">
+    <button id="refreshBtn" type="button">刷新统计</button>
+    <a class="back" href="./">← 回到游戏</a>
+  </div>
+  <p id="status" role="status">正在读取…</p>
+
+  <section class="notes">
+    <h2>怎么看</h2>
+    <p>“玩过的人数”按浏览器去重，是近似人数而不是精确身份统计：同一个人换电脑、清浏览器数据或换浏览器，会再计一次；同一台设备两个人玩，只计一次。要更接近实际人数，可主要看“入堂游玩次数”。</p>
+    <p>计数从上线的 2026 年 12 月 27 日开始，之前的数据没有记录。统计数字有少量延迟，点“刷新统计”即可取最新值。</p>
+  </section>
+  <p class="source">数据来源：Abacus 公共计数 API · abacus.jasoncameron.dev · 不设 Cookie、不嵌入第三方广告。和普通网页请求一样，计数服务会收到浏览器自动发出的 IP 与 User-Agent；除此之外不由本页收集身份信息。</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var NS = 'itiscaseynotkacey.github.io';
+  var keys = { pageviews: 'baminjiafenglu-pageviews', plays: 'baminjiafenglu-plays', players: 'baminjiafenglu-players', endings: 'baminjiafenglu-family-endings' };
+  var ids = { pageviews: 'v-pageviews', plays: 'v-plays', players: 'v-players', endings: 'v-endings' };
+  var btn = document.getElementById('refreshBtn');
+  var status = document.getElementById('status');
+  function getCount(key) {
+    var url = 'https://abacus.jasoncameron.dev/get/' + encodeURIComponent(NS) + '/' + encodeURIComponent(key) + '?t=' + Date.now();
+    return fetch(url, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) {
+      if (r.status === 404) return 0;
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json().then(function (j) { return (j && typeof j.value === 'number') ? j.value : 0; });
+    });
+  }
+  function load() {
+    btn.disabled = true;
+    status.textContent = '正在读取…';
+    Promise.all(Object.keys(keys).map(function (name) { return getCount(keys[name]); })).then(function (vals) {
+      Object.keys(ids).forEach(function (name, i) {
+        document.getElementById(ids[name]).textContent = Number(vals[i]).toLocaleString('zh-CN');
+      });
+      status.textContent = '已更新 · ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }) + '（如遇网络波动可再点刷新）';
+    }).catch(function (err) {
+      status.textContent = '暂时读不到统计（' + (err && err.message ? err.message : '网络不可达') + '），请稍后重试。';
+    }).then(function () { btn.disabled = false; });
+  }
+  btn.addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>

@@ -2578,6 +2578,7 @@
     el.familyAgainBtn.focus({ preventScroll: true });
     if (audio) { audio.ensure(); audio.celebrate(); }
     spawnPetals(26, false);
+    try { window.dispatchEvent(new CustomEvent('bamin:family-ended')); } catch (err) {}
   }
 
   /* =========================================================
