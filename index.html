@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171310">
+  <meta name="description" content="八闽家风录：走进六坊、翰墨斋与榕荫庭院，寻访二十三位闽籍先贤、十八位庭院来客，并在九市三十位人物的“八闽家风人物谱”中读遍福建九市；开场选古代或现代巡堂小使和多套装扮，读家书、合影、抽家风签写书法；还可以坐上太师椅，选古代或现代的八种家世、遇随机家事，看家人一年年变老、孩子长大，以二十年或三十年的选择走向不同家族结局并领取玩家称号。3D 互动小游戏。">
+  <meta name="bamin-share-url" content="">
+  <title>八闽家风录 · 一堂清风</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%239d2c22'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23f4deb7' font-family='KaiTi,serif'%3E闽%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" aria-label="八闽家风录三维场景：六坊先贤画像、翰墨斋与榕荫庭院。您可以用键盘行走，走近目标并互动。"></canvas>
+  <div class="scene-vignette" aria-hidden="true"></div>
+  <div class="scene-grain" aria-hidden="true"></div>
+
+  <!-- 行游戏 HUD -->
+  <header id="hud" class="hud is-hidden">
+    <button class="hud-brand" id="brandBtn" aria-label="回到厅中">
+      <span class="brand-seal" aria-hidden="true">闽</span>
+      <span class="brand-copy">
+        <strong>八闽家风录</strong>
+        <small>一堂清风 · 巡堂记</small>
+      </span>
+    </button>
+
+    <button class="quest-pill" id="roomPill" type="button" aria-label="打开八闽家风图，切换区域" title="换区域 · 八闽家风图">
+      <span class="quest-mark" aria-hidden="true"></span>
+      <span class="quest-copy">
+        <strong id="questTitle">寻访六坊先贤</strong>
+        <small id="questText">已收 0 / 23 枚家风印</small>
+      </span>
+      <span class="quest-track" aria-hidden="true"><i id="progressBar"></i></span>
+      <span class="quest-swap" aria-hidden="true">换区 ⇄</span>
+    </button>
+
+    <nav class="hud-actions" aria-label="功能菜单">
+      <button class="hud-btn" id="bookBtn" title="八闽家风印谱（B）">
+        <span class="hud-btn-glyph">谱</span><span class="hud-btn-label">印谱</span>
+      </button>
+      <button class="hud-btn" id="sourcesBtn" title="史料与考据">
+        <span class="hud-btn-glyph">考</span><span class="hud-btn-label">史料</span>
+      </button>
+      <button class="hud-btn is-hidden" id="visitorPickBtn" title="选一位庭院来客，或随机遇见" aria-haspopup="dialog">
+        <span class="hud-btn-glyph">遇</span><span class="hud-btn-label">访客</span>
+      </button>
+      <button class="hud-btn" id="shareBtn" title="截图并分享此游戏" aria-label="截图并分享此游戏" aria-haspopup="dialog">
+        <span class="hud-btn-glyph">享</span><span class="hud-btn-label">分享</span>
+      </button>
+      <button class="hud-btn" id="soundBtn" title="声音开关（M）" aria-pressed="true">
+        <span class="hud-btn-glyph" id="soundGlyph">音</span><span class="hud-btn-label" id="soundLabel">声开</span>
+      </button>
+      <button class="hud-btn" id="helpBtn" title="玩法说明">
+        <span class="hud-btn-glyph">引</span><span class="hud-btn-label">玩法</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- 巡堂图 -->
+  <aside id="minimapPanel" class="minimap-panel is-hidden" aria-label="巡堂图">
+    <div class="minimap-head">
+      <span>巡堂图</span>
+      <span class="minimap-north">北 ↑</span>
+    </div>
+    <div id="minimapWrap" class="minimap-wrap"></div>
+    <div class="minimap-legend">
+      <span><i class="legend-dot legend-found"></i>已收印</span>
+      <span><i class="legend-dot legend-wait"></i>待寻访</span>
+      <span><i class="legend-arrow"></i>你</span>
+    </div>
+  </aside>
+
+  <!-- 画面上方的浮动阅读签 -->
+  <div id="sceneTags" class="scene-tags" aria-live="polite"></div>
+
+  <!-- 底部交互按钮 -->
+  <div id="interactPrompt" class="interact-prompt is-hidden">
+    <span class="interact-seal" aria-hidden="true">阅</span>
+    <span class="interact-copy">
+      <small>已走近画像</small>
+      <strong id="interactName">翻阅卷轴</strong>
+    </span>
+    <button id="selfieBtn" class="interact-extra" type="button" title="与画像合影（P）">
+      <span class="interact-act-glyph" aria-hidden="true">影</span><span class="interact-act-label">合影</span>
+    </button>
+    <button id="letterBtn" class="interact-extra is-hidden" type="button" title="翻阅家书（L）">
+      <span class="interact-act-glyph" aria-hidden="true">信</span><span class="interact-act-label">家书</span>
+    </button>
+    <button id="interactBtn" class="interact-go" type="button">翻阅 <span class="keycap">E</span></button>
+  </div>
+
+  <!-- 桌面操作提示 -->
+  <div id="controlsHint" class="controls-hint is-hidden" aria-hidden="true">
+    <span class="hint-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
+    <span>行走</span>
+    <span class="hint-sep">·</span>
+    <span>按住拖拽 环视</span>
+    <span class="hint-sep">·</span>
+    <span>滚轮 远近</span>
+    <span class="hint-sep">·</span>
+    <span>靠近后 点击 / <kbd>E</kbd> 翻阅</span>
+    <span class="hint-sep">·</span>
+    <span><kbd>P</kbd> 合影</span>
+    <span class="hint-sep">·</span>
+    <span><kbd>L</kbd> 家书</span>
+  </div>
+
+  <!-- 触屏摇杆 -->
+  <div id="joystick" class="joystick is-hidden" aria-label="行走摇杆">
+    <div class="joystick-ring">
+      <span class="joystick-arrow up">▲</span>
+      <span class="joystick-arrow down">▼</span>
+      <span class="joystick-arrow left">◀</span>
+      <span class="joystick-arrow right">▶</span>
+      <div id="joystickKnob" class="joystick-knob"></div>
+    </div>
+    <span class="joystick-label">行走</span>
+  </div>
+
+  <div id="guideBar" class="guide-bar is-hidden" role="status">
+    <span class="guide-icon" aria-hidden="true">引</span>
+    <p id="guideText">用 <b>W A S D</b> 或方向键走近墙边的画像，靠近后点击画像或按 <b>E</b> 翻阅。</p>
+    <button id="guideClose" aria-label="收起提示">×</button>
+  </div>
+
+  <!-- 开场 -->
+  <section id="entryScreen" class="entry-screen" aria-label="开场">
+    <div class="entry-panel">
+      <p class="entry-eyebrow"><i></i> 福建 · 家风文化互动小游戏</p>
+      <div class="entry-title-wrap">
+        <span class="entry-bigseal" aria-hidden="true">八闽</span>
+        <h1 class="entry-title"><span>八闽</span>家风录</h1>
+      </div>
+      <p class="entry-sub">一堂清风，六坊一斋一院，二十三枚家风印</p>
+      <p class="entry-desc">先给巡堂小使选古代或现代装扮；入堂后阅二十三贤、读家书、合影，到翰墨斋抽签挥毫、当二三十年家长，再去白天的榕荫庭院，翻开访客簿自选或随机遇见家风来客，并在“八闽人物谱”按九市补读更多人物。</p>
+
+      <div class="entry-points" aria-label="内容特色">
+        <span>23 位先贤</span>
+        <span>69 则故事</span>
+        <span>六坊一斋一院</span>
+        <span>九市30位人物 · 庭院18客</span>
+        <span>古代现代 · 八种家世 · 二三十年当家</span>
+      </div>
+
+      <div class="entry-actions">
+        <button id="enterBtn" class="btn-primary" type="button">入堂寻风 <i aria-hidden="true">→</i></button>
+        <span id="entryResume" class="entry-resume is-hidden"></span>
+      </div>
+
+      <div class="entry-links">
+        <button id="entryHelpBtn" class="text-btn" type="button">玩法说明</button>
+        <span>·</span>
+        <button id="entrySourcesBtn" class="text-btn" type="button">史料与考据</button>
+        <span>·</span>
+        <button id="entryRosterBtn" class="text-btn" type="button">八闽人物谱</button>
+        <span>·</span>
+        <button id="entrySoundBtn" class="text-btn" type="button">声音：开</button>
+        <span>·</span>
+        <button id="entryAvatarBtn" class="text-btn" type="button" title="换一个巡堂小使形象">小使形象</button>
+      </div>
+
+      <div id="webglFallback" class="webgl-fallback is-hidden" role="alert">
+        <strong>这台设备暂时无法展示 3D 大厅</strong>
+        <p>别担心，二十三位先贤的故事和全部史料仍可翻阅。点击“翻阅二十三位先贤”即可打开印谱阅读。</p>
+      </div>
+    </div>
+
+    <div class="entry-quote" aria-hidden="true">
+      <span>诗书不可不读</span>
+      <span>礼义不可不知</span>
+      <small>——《朱子家训》</small>
+    </div>
+
+    <div class="entry-bottom">
+      <span id="entryBottomHint">拖拽环视 · WASD 行走 · 临近翻阅</span>
+      <span>原创风格化画像 · 闽式建筑元素融合重构</span>
+    </div>
+  </section>
+
+  <!-- 卷轴阅读 -->
+  <div id="portraitModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="portraitTitle">
+    <div class="modal-backdrop" data-close="portrait"></div>
+    <article class="portrait-card" id="portraitCard">
+      <button id="portraitClose" class="modal-close" type="button" aria-label="合卷归堂（Esc）">×</button>
+
+      <div id="portraitLeft" class="portrait-left">
+        <div class="portrait-topline">
+          <span id="portraitVolume">卷一</span>
+          <span class="portrait-topline-mid">八闽家风录</span>
+          <span id="portraitEra">南宋</span>
+        </div>
+        <div class="scroll-stage">
+          <span class="scroll-rod scroll-rod-top" aria-hidden="true"></span>
+          <canvas id="portraitCanvas" width="600" height="900" aria-label="人物风格化画像"></canvas>
+          <span class="scroll-rod scroll-rod-bottom" aria-hidden="true"></span>
+        </div>
+        <div class="portrait-facts">
+          <p class="portrait-theme" id="portraitTheme">诗书传家</p>
+          <p class="portrait-intro" id="portraitIntro"></p>
+          <p class="portrait-artnote">原创风格化画像，并非历史肖像</p>
+        </div>
+      </div>
+
+      <div class="portrait-right">
+        <header class="reader-head">
+          <div class="reader-heading">
+            <div class="reader-kicker-row">
+              <p class="reader-kicker" id="readerKicker"></p>
+              <div class="reader-tools">
+                <button class="source-mini letter-mini is-hidden" id="portraitLetterBtn" type="button" title="翻开这位先贤的家书"><span>信</span>家书</button>
+                <button class="source-mini" id="portraitSourcesBtn" type="button" title="查看本卷史料出处"><span>考</span>出处</button>
+                <button class="source-mini" id="portraitShareBtn" type="button" title="分享这一页家风故事"><span>享</span>分享</button>
+              </div>
+            </div>
+            <h2 id="portraitTitle"></h2>
+          </div>
+        </header>
+
+        <div class="reader-steps" id="readerSteps" aria-label="阅读进度">
+          <span class="reader-step is-active" data-step="0"><i>1</i>缘起</span>
+          <span class="reader-step" data-step="1"><i>2</i>故事</span>
+          <span class="reader-step" data-step="2"><i>3</i>家训</span>
+          <span class="reader-step" data-step="3"><i>4</i>小考</span>
+        </div>
+
+        <div class="reader-scroll" id="readerScroll" tabindex="-1">
+          <div id="storyView" class="reader-view"></div>
+          <div id="quizView" class="reader-view is-hidden"></div>
+          <div id="doneView" class="reader-view is-hidden"></div>
+        </div>
+
+        <footer class="reader-foot" id="readerFoot">
+          <button id="prevBtn" class="btn-pager btn-pager-prev" type="button">上一页</button>
+          <span class="reader-pagecount" id="readerPageCount">1 / 3</span>
+          <button id="nextBtn" class="btn-pager btn-pager-next" type="button">下一页 <i aria-hidden="true">→</i></button>
+        </footer>
+      </div>
+    </article>
+  </div>
+
+  <!-- 印谱抽屉 -->
+  <aside id="bookDrawer" class="drawer is-hidden" aria-label="八闽家风印谱" role="dialog" aria-modal="true">
+    <div class="drawer-backdrop" data-close="book"></div>
+    <section class="drawer-panel">
+      <header class="drawer-head">
+        <div>
+          <p class="panel-kicker">你的寻访足迹</p>
+          <h2>八闽家风印谱</h2>
+        </div>
+        <button id="bookClose" class="modal-close modal-close--plain" type="button" aria-label="收起印谱（Esc）">×</button>
+      </header>
+      <div id="bookSummary" class="book-summary"></div>
+      <div id="bookList" class="book-list"></div>
+      <footer class="drawer-foot">
+        <button id="bookSourcesBtn" class="text-btn" type="button">史料与考据</button>
+        <span>·</span>
+        <button id="bookResetBtn" class="text-btn text-btn--muted" type="button">重新开始</button>
+      </footer>
+    </section>
+  </aside>
+
+  <!-- 史料考据 -->
+  <div id="sourcesModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="sourcesTitle">
+    <div class="modal-backdrop" data-close="sources"></div>
+    <article class="paper-modal sources-card">
+      <button id="sourcesClose" class="modal-close modal-close--plain" type="button" aria-label="关闭（Esc）">×</button>
+      <header class="paper-modal-head">
+        <p class="panel-kicker">史料与考据</p>
+        <h2 id="sourcesTitle">每一个故事，都有出处</h2>
+        <p class="paper-lede">六坊二十三贤、庭院十八客、九市三十位人物，六坊一斋一院。我们把引文和史实逐条对回公开资料，也把需要留意的地方写在这里。</p>
+      </header>
+      <div id="sourcesBody" class="sources-body"></div>
+    </article>
+  </div>
+
+  <!-- 八闽家风人物谱 -->
+  <div id="rosterModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="rosterTitle">
+    <div class="modal-backdrop" data-close="roster"></div>
+    <article class="paper-modal roster-card">
+      <button id="rosterClose" class="modal-close modal-close--plain" type="button" aria-label="关闭人物谱（Esc）">×</button>
+      <header class="paper-modal-head">
+        <p class="panel-kicker">八闽家风人物谱</p>
+        <h2 id="rosterTitle">九市皆有，古今相续</h2>
+        <p class="paper-lede">从六坊二十三贤与榕荫庭院来客中辑成，按今天九个设区市编排。近现代人物均标出时代并附官方来源；每一位都留有家风主题与一句可以带走的话。</p>
+      </header>
+      <p id="rosterSummary" class="roster-summary"></p>
+      <div id="rosterTabs" class="roster-tabs" aria-label="按设区市筛选"></div>
+      <div id="rosterBody" class="roster-body"></div>
+    </article>
+  </div>
+
+  <!-- 八闽家风图 -->
+  <div id="roomModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="roomTitle">
+    <div class="modal-backdrop" data-close="rooms"></div>
+    <article class="paper-modal room-card">
+      <button id="roomClose" class="modal-close modal-close--plain" type="button" aria-label="收起八闽家风图（Esc）">×</button>
+      <header class="paper-modal-head">
+        <p class="panel-kicker">八闽家风图</p>
+        <h2 id="roomTitle">六坊一斋一院，各有一方风雅</h2>
+        <p class="paper-lede">六坊共二十三位先贤；每坊二至六位，画像分挂东西南北四面墙。六坊之外，还有一间可以抽家风签、亲手写书法的翰墨斋，以及有随机来客的榕荫庭院。点选一个区域便会移步，也可以走到墙边敞开的坊门前，按地理接壤关系直接走进相邻的坊。</p>
+      </header>
+      <div id="roomGrid" class="room-grid"></div>
+      <button id="rosterOpenBtn" class="room-roster-link" type="button">八闽家风人物谱 · 九市 30 位 →</button>
+      <p class="room-note">六坊、翰墨斋与榕荫庭院之间可以随时往来：除在图中点选外，也可走到墙边敞开的坊门进邻坊、走院门进榕荫庭院，再由庭中门入翰墨斋。你收下的每一枚家风印、抽过的每一支家风签、遇过的每一位庭院来客，都会留在这一程的足迹里。</p>
+    </article>
+  </div>
+
+  <!-- 家书 -->
+  <div id="letterModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="letterModalTitle">
+    <div class="modal-backdrop" data-close="letter"></div>
+    <article class="paper-modal letter-card">
+      <button id="letterClose" class="modal-close modal-close--plain" type="button" aria-label="合上家书（Esc）">×</button>
+      <header class="letter-head">
+        <p class="panel-kicker">家书 · 见字如面</p>
+        <h2 id="letterModalTitle">一封家书</h2>
+        <p id="letterModalLede" class="paper-lede"></p>
+      </header>
+      <div id="letterBody" class="letter-body"></div>
+      <footer class="letter-foot">
+        <button id="letterPrev" class="btn-pager" type="button">上一封</button>
+        <span id="letterCount" class="reader-pagecount"></span>
+        <button id="letterNext" class="btn-pager btn-pager-next" type="button">下一封 →</button>
+      </footer>
+    </article>
+  </div>
+
+  <!-- 玩法 -->
+  <div id="helpModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-backdrop" data-close="help"></div>
+    <article class="paper-modal help-card">
+      <button id="helpClose" class="modal-close modal-close--plain" type="button" aria-label="关闭（Esc）">×</button>
+      <header class="paper-modal-head">
+        <p class="panel-kicker">怎么逛这座厅</p>
+        <h2 id="helpTitle">循着清风，去访六坊先贤与庭院来客</h2>
+      </header>
+      <div class="help-grid">
+        <div class="help-item">
+          <span class="help-no">一</span>
+          <h3>行走</h3>
+          <p class="help-desktop">用 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向键在厅中行走。</p>
+          <p class="help-touch">用左下角摇杆在厅中行走。</p>
+        </div>
+        <div class="help-item">
+          <span class="help-no">二</span>
+          <h3>环顾</h3>
+          <p class="help-desktop">按住鼠标拖动画面环视四周，滚轮拉近或拉远。</p>
+          <p class="help-touch">在画面上滑动手指环视四周。</p>
+        </div>
+        <div class="help-item">
+          <span class="help-no">三</span>
+          <h3>换区域</h3>
+          <p class="help-desktop">六坊是闽都坊（福州）、闽东坊（宁德）、闽北坊（南平）、闽中坊（莆田·三明）、闽南坊（厦门·漳州·泉州）、闽西坊（龙岩），另有一间翰墨斋、一方榕荫庭院。点左上角名牌，或按 <kbd>R</kbd>，打开“八闽家风图”换区域；也可走到墙边敞开的坊门，按接壤关系直接进邻坊，每坊的院门通榕荫庭院，院里的小门通翰墨斋。</p>
+          <p class="help-touch">六坊是闽都坊（福州）、闽东坊（宁德）、闽北坊（南平）、闽中坊（莆田·三明）、闽南坊（厦门·漳州·泉州）、闽西坊（龙岩），另有翰墨斋和榕荫庭院。点左上角名牌，打开“八闽家风图”换区域；也可走到墙边敞开的坊门进邻坊，每坊的院门通庭院，院里的小门通翰墨斋。</p>
+        </div>
+        <div class="help-item">
+          <span class="help-no">四</span>
+          <h3>翻阅</h3>
+          <p class="help-desktop">每坊有四至八位先贤，画像挂在东西南北四面墙上。走到画像附近，等它亮起金色提示，点击画像、浮签或底部按钮，也可按 <kbd>E</kbd> 翻阅。</p>
+          <p class="help-touch">每坊有四至八位先贤，画像挂在四面墙上。走到画像附近，等它亮起金色提示，点击画像、浮签或底部“翻阅”按钮。</p>
+        </div>
+        <div class="help-item">
+          <span class="help-no">五</span>
+          <h3>合影</h3>
+          <p class="help-desktop">走近画像后点“合影”或按 <kbd>P</kbd>。巡堂小使会面向镜头挥手，与先贤画像同框；相片可以保存。</p>
+          <p class="help-touch">走近画像后点下方的“合影”。巡堂小使会面向镜头挥手，与先贤画像同框；相片可以保存。</p>
+        </div>
+        <div class="help-item">
+          <span class="help-no">六</span>
+          <h3>收印</h3>
+          <p>每卷读完三页小故事，答对一道“家风小考”，即可收下一枚家风印。集齐二十三枚，可生成一张属于你的传承证书。</p>
+        </div>
+        <div class="help-item">
+          <span class="help-no">七</span>
+          <h3>挥毫</h3>
+          <p class="help-desktop">在“八闽家风图”里去翰墨斋，走近书案上的家风签筒，按 <kbd>E</kbd> 或点击签筒。抽一支家风签，再选纸样与书体，生成书法作品，可保存图片或分享。</p>
+          <p class="help-touch">在“八闽家风图”里去翰墨斋，走近书案上的家风签筒并点击。抽一支家风签，再选纸样与书体，生成书法作品，可保存图片或分享。</p>
+        </div>
+        <div class="help-item">
+          <span class="help-no">八</span>
+          <h3>当家</h3>
+          <p class="help-desktop">翰墨斋书案后有一把太师椅。绕到案后走近它，按 <kbd>E</kbd> 或点击入座。先选古代或现代，再选二十年或三十年、每三年或五年一策，并可随机抽一门家世（古代四种、现代四种）；主线之外会从八桩随机家事里遇到四桩。你、伴侣会一年年变老，孩子从 6 岁长到 26 岁或 36 岁；选择也会改变四项状态、衣色与神情，最后得到家族结局和玩家称号。</p>
+          <p class="help-touch">翰墨斋书案后有一把太师椅。绕到案后走近它并点击入座。先选古代或现代、二十年或三十年，再选家世；除主线外还会从八桩随机家事里遇到四桩。你和伴侣会变老，孩子从 6 岁长到 26 岁或 36 岁，最后得到家族结局和玩家称号。</p>
+        </div>
+        <div class="help-item">
+          <span class="help-no">九</span>
+          <h3>游园</h3>
+          <p class="help-desktop">白天的榕荫庭院里，三位家风来客在榕树与清风亭之间等你：古代来客穿长衫冠帽，近现代来客换上了外套与长裤。走近按 <kbd>E</kbd> 或点“交谈”，听他们讲有出处的家训；也可点右上角“遇”翻开访客簿，自己挑一位或让清风随机遇见。庭中每过一会儿还会换一批来客。</p>
+          <p class="help-touch">白天庭院里有三位来客，走近点“交谈”；点右上角“遇”可翻开访客簿自选，或让清风随机遇见。古代与近现代来客的衣着不同，庭中也会不时换一批人。</p>
+        </div>
+        <div class="help-item">
+          <span class="help-no">十</span>
+          <h3>人物谱</h3>
+          <p class="help-desktop">点开场页“八闽人物谱”，或在“八闽家风图”底部打开：九市三十位人物按今天九个设区市编排，包含六坊卷轴、庭院来客与近现代人物；每条都有官方来源。也可按城市切换。</p>
+          <p class="help-touch">点开场页“八闽人物谱”，或在“八闽家风图”底部打开：九市三十位人物按城市编排，近现代人物与官方来源都可查看。</p>
+        </div>
+        <div class="help-item">
+          <span class="help-no">十一</span>
+          <h3>留影</h3>
+          <p class="help-desktop">点右上角“享”截下此刻的巡堂，或从人物故事、最近合影、家族结局、传承证书生成分享图；图上自带《八闽家风录》的链接与二维码，可保存并分享给朋友。</p>
+          <p class="help-touch">点右上角“享”截下此刻的巡堂，或从人物故事、最近合影、家族结局、传承证书生成带链接与二维码的分享图，可保存并分享给朋友。</p>
+        </div>
+      </div>
+      <div class="help-note">
+        <strong>一点小提示</strong>
+        <p>有家书的先贤，卷轴右下角会别着一封小信；走近后点“家书”或按 <kbd>L</kbd> 就能展信阅读。点右上角“谱”可看全班进度与各卷所在的家风坊。开场可给巡堂小使选古代 / 现代、四套对应装扮、发型；眼镜只在现代选项里。院中来客与太师椅的孩子小景为风格化插画，不是历史肖像。</p>
+      </div>
+      <div class="paper-modal-actions">
+        <button id="helpOkBtn" class="btn-primary btn-primary--small" type="button">知道了，继续寻访</button>
+      </div>
+    </article>
+  </div>
+
+  <!-- 集齐二十三印 -->
+  <div id="completeModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="completeTitle">
+    <div class="modal-backdrop" data-close="complete"></div>
+    <article class="complete-card">
+      <button id="completeClose" class="modal-close modal-close--plain" type="button" aria-label="继续逛堂">×</button>
+      <header class="complete-head">
+        <p class="panel-kicker">二十三印已齐 · 薪火相传</p>
+        <h2 id="completeTitle">你已成为「家风传承人」</h2>
+        <p>二十三位先贤、六坊家风的故事，你都认真读完了。写下名字，把这张证书留作纪念吧。</p>
+      </header>
+      <div class="certificate-stage">
+        <canvas id="certificateCanvas" width="1600" height="1120" aria-label="八闽家风传承人证书预览"></canvas>
+      </div>
+      <div class="complete-tools">
+        <label for="certificateName">证书上的名字</label>
+        <input id="certificateName" type="text" maxlength="12" placeholder="清风同行者" autocomplete="name">
+        <button id="downloadCertBtn" class="btn-primary btn-primary--small" type="button">保存证书</button>
+        <button id="completeShareBtn" class="btn-ghost-dark" type="button">喜欢这个游戏？分享给朋友</button>
+        <button id="completeContinueBtn" class="btn-ghost-dark" type="button">继续逛堂</button>
+      </div>
+      <p class="share-invite-line">喜欢这趟清风的话，欢迎把《八闽家风录》分享给朋友。</p>
+      <p class="complete-note">证书在你的浏览器本地生成，不会上传任何信息。</p>
+    </article>
+  </div>
+
+  <!-- 与先贤合影 -->
+  <div id="selfieModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="selfieTitle">
+    <div class="modal-backdrop" data-close="selfie"></div>
+    <article class="paper-modal selfie-card">
+      <button id="selfieClose" class="modal-close modal-close--plain" type="button" aria-label="收起合影（Esc）">×</button>
+      <header class="paper-modal-head selfie-head">
+        <p class="panel-kicker">与先贤合影</p>
+        <h2 id="selfieTitle">同框留念</h2>
+        <p id="selfieLede" class="paper-lede"></p>
+      </header>
+      <div class="selfie-stage">
+        <canvas id="selfieCanvas" width="1200" height="1600" aria-label="与先贤画像的合影预览"></canvas>
+      </div>
+      <div class="selfie-actions">
+        <button id="downloadSelfieBtn" class="btn-primary btn-primary--small" type="button">保存合影</button>
+        <button id="selfieShareBtn" class="btn-ghost-dark" type="button">分享合影</button>
+        <button id="selfieContinueBtn" class="btn-ghost-dark" type="button">继续巡堂</button>
+      </div>
+      <p class="selfie-note">合影由你的浏览器现场合成，不会上传。</p>
+    </article>
+  </div>
+
+  <!-- 翰墨斋 · 家风签筒 -->
+  <div id="drawModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="drawTitle">
+    <div class="modal-backdrop" data-close="draw"></div>
+    <article class="paper-modal draw-card">
+      <button id="drawClose" class="modal-close modal-close--plain" type="button" aria-label="离开家风签筒（Esc）">×</button>
+      <header class="paper-modal-head draw-head">
+        <p class="panel-kicker">翰墨斋 · 家风签筒</p>
+        <h2 id="drawTitle">抽一支家风签，写一幅家风。</h2>
+        <p class="paper-lede">签筒里藏着二十九支有出处的家风签。抽一支，读一句，再把它写成一幅可以分享的书法。</p>
+      </header>
+
+      <section id="drawIdle" class="draw-stage draw-stage-idle">
+        <div class="tube-scene" aria-hidden="true">
+          <span class="tube-glow"></span>
+          <div class="tube-art" id="tubeArt">
+            <span class="tube-stick ts1"></span><span class="tube-stick ts2"></span>
+            <span class="tube-stick ts3"></span><span class="tube-stick ts4"></span>
+            <span class="tube-stick ts5"></span><span class="tube-stick ts6"></span>
+            <span class="tube-stick ts7"></span>
+            <span class="tube-body"><span class="tube-label">家风签筒</span></span>
+            <span class="tube-rim"></span>
+          </div>
+          <span class="tube-shadow"></span>
+        </div>
+        <p id="drawSeenText" class="draw-seen"></p>
+        <button id="drawBtn" class="btn-primary draw-primary" type="button">抽一支家风签 <i aria-hidden="true">→</i></button>
+        <p class="draw-hint">每一支签的原文、作者和出处，都会列在签上。</p>
+      </section>
+
+      <section id="drawReveal" class="draw-stage is-hidden" aria-live="polite">
+        <div class="quote-slip">
+          <div class="quote-slip-head">
+            <span class="quote-slip-no" id="drawSignNo"></span>
+            <span class="quote-slip-tag">家风签</span>
+          </div>
+          <blockquote id="drawQuoteText"></blockquote>
+          <p class="quote-slip-by" id="drawQuoteBy"></p>
+          <p class="quote-slip-note" id="drawQuoteNote"></p>
+          <a class="quote-slip-source" id="drawSourceLink" target="_blank" rel="noopener noreferrer">回看原文出处 →</a>
+        </div>
+        <div class="draw-actions">
+          <button id="composeBtn" class="btn-primary btn-primary--small" type="button">挥毫成幅 <i aria-hidden="true">→</i></button>
+          <button id="drawAgainBtn" class="btn-quiet" type="button">再抽一支</button>
+        </div>
+      </section>
+
+      <section id="drawArt" class="draw-stage draw-stage-art is-hidden">
+        <div class="art-layout">
+          <div class="art-preview">
+            <canvas id="calligraphyCanvas" width="1000" height="1500" aria-label="家风书法作品预览"></canvas>
+          </div>
+          <aside class="art-controls">
+            <div class="art-control-group">
+              <span class="art-label">纸样</span>
+              <div class="art-options">
+                <button type="button" class="art-chip" data-style="scroll">宣纸挂轴</button>
+                <button type="button" class="art-chip" data-style="banner">水墨横幅</button>
+                <button type="button" class="art-chip" data-style="red">洒金红笺</button>
+              </div>
+            </div>
+            <div class="art-control-group">
+              <span class="art-label">书体</span>
+              <div class="art-options">
+                <button type="button" class="art-chip" data-font="kai">楷书</button>
+                <button type="button" class="art-chip" data-font="xing">行书</button>
+                <button type="button" class="art-chip" data-font="li">隶书</button>
+              </div>
+            </div>
+            <p class="art-caption" id="artCaption"></p>
+            <div class="art-actions">
+              <button id="saveArtBtn" class="btn-primary btn-primary--small" type="button">保存图片</button>
+              <button id="shareArtBtn" class="btn-ghost-dark btn-ghost-dark--small" type="button">分享</button>
+              <button id="copyCaptionBtn" class="btn-quiet" type="button">复制题跋</button>
+              <button id="artAgainBtn" class="btn-quiet" type="button">再抽一支</button>
+            </div>
+            <p class="art-note">原文出自公开史料，详见签上出处。书法为本游戏原创排版；不同设备的字形可能略有差异。</p>
+          </aside>
+        </div>
+      </section>
+    </article>
+  </div>
+
+  <!-- 巡堂小使 · 我的形象 -->
+  <div id="avatarModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="avatarTitle">
+    <div class="modal-backdrop" data-close="avatar"></div>
+    <article class="paper-modal avatar-card">
+      <button id="avatarClose" class="modal-close modal-close--plain" type="button" aria-label="收起形象选择（Esc）">×</button>
+      <header class="paper-modal-head avatar-head">
+        <p class="panel-kicker">巡堂小使 · 我的形象</p>
+        <h2 id="avatarTitle">先给自己定个模样</h2>
+        <p class="paper-lede">不用注册，也不用上传照片。先选古代或现代，再挑模样与装扮；这副模样会陪你入堂、读卷，也会出现在太师椅的当家小景里。</p>
+      </header>
+      <div class="avatar-layout">
+        <div class="avatar-preview-wrap">
+          <canvas id="avatarCanvas" width="360" height="400" aria-label="巡堂小使形象预览"></canvas>
+          <p id="avatarSummary" class="avatar-summary"></p>
+        </div>
+        <div class="avatar-controls">
+          <div class="avatar-row">
+            <span class="avatar-label">年代</span>
+            <div class="avatar-options">
+              <button class="avatar-chip" type="button" data-avatar-group="era" data-avatar-value="ancient">古代</button>
+              <button class="avatar-chip" type="button" data-avatar-group="era" data-avatar-value="modern">现代</button>
+            </div>
+          </div>
+          <div class="avatar-row">
+            <span class="avatar-label">模样</span>
+            <div class="avatar-options">
+              <button class="avatar-chip" type="button" data-avatar-group="gender" data-avatar-value="girl">女孩</button>
+              <button class="avatar-chip" type="button" data-avatar-group="gender" data-avatar-value="boy">男孩</button>
+            </div>
+          </div>
+          <div class="avatar-row">
+            <span class="avatar-label">装扮</span>
+            <div class="avatar-options avatar-options--outfits" id="avatarOutfits"></div>
+          </div>
+          <p id="avatarOutfitHint" class="avatar-outfit-hint"></p>
+          <div class="avatar-row">
+            <span class="avatar-label">头发</span>
+            <div class="avatar-options">
+              <button class="avatar-chip" type="button" data-avatar-group="hair" data-avatar-value="long">长发</button>
+              <button class="avatar-chip" type="button" data-avatar-group="hair" data-avatar-value="short">短发</button>
+            </div>
+          </div>
+          <div class="avatar-row" id="avatarGlassesRow">
+            <span class="avatar-label">眼镜</span>
+            <div class="avatar-options">
+              <button class="avatar-chip" type="button" data-avatar-group="glasses" data-avatar-value="0">不戴眼镜</button>
+              <button class="avatar-chip" type="button" data-avatar-group="glasses" data-avatar-value="1">戴眼镜</button>
+            </div>
+          </div>
+          <p class="avatar-note">古代装扮有四套长衫 / 襦袍，现代装扮有四套学院装 / 衬衫 / 风衣；眼镜只在现代选项中。选择不会影响先贤故事、印章和存档。</p>
+          <button id="avatarConfirmBtn" class="btn-primary avatar-confirm" type="button">就这样出发 <i aria-hidden="true">→</i></button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- 翰墨斋 · 太师椅 -->
+  <div id="familyModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="familyTitle">
+    <div class="modal-backdrop" data-close="family"></div>
+    <article class="paper-modal family-card">
+      <button id="familyClose" class="modal-close modal-close--plain" type="button" aria-label="离开太师椅（Esc）">×</button>
+      <header class="paper-modal-head family-head">
+        <p class="panel-kicker">翰墨斋 · 太师椅</p>
+        <h2 id="familyTitle">坐上太师椅，当一回家长</h2>
+        <p class="paper-lede" id="familyLede">一把椅子，二十年或三十年。家里的难题等你拿主意；不同的选择，会把这一家带向不同的结局。</p>
+      </header>
+      <div id="familyStats" class="family-stats is-hidden" aria-label="家族状态"></div>
+
+      <section id="familyIntro" class="family-stage">
+        <div class="family-chair-art" aria-hidden="true">
+          <svg viewBox="0 0 220 250" role="presentation">
+            <defs>
+              <linearGradient id="chairWood" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#8d532e"/>
+                <stop offset="0.5" stop-color="#5e321e"/>
+                <stop offset="1" stop-color="#3d2116"/>
+              </linearGradient>
+              <linearGradient id="chairCushion" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#a33a2f"/>
+                <stop offset="1" stop-color="#6e201c"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="110" cy="238" rx="84" ry="10" fill="rgba(62,37,22,.22)"/>
+            <rect x="50" y="42" width="15" height="130" rx="6" fill="url(#chairWood)"/>
+            <rect x="155" y="42" width="15" height="130" rx="6" fill="url(#chairWood)"/>
+            <rect x="42" y="24" width="136" height="27" rx="12" fill="url(#chairWood)"/>
+            <rect x="48" y="47" width="124" height="5" rx="2" fill="#c59b5c" opacity=".55"/>
+            <rect x="84" y="55" width="52" height="92" rx="7" fill="#4b281a"/>
+            <rect x="89" y="60" width="42" height="82" rx="4" fill="none" stroke="#c59b5c" stroke-width="2" opacity=".7"/>
+            <text x="110" y="109" text-anchor="middle" fill="#e8c98f" font-family="Kaiti SC, STKaiti, KaiTi, serif" font-size="35" font-weight="700">家</text>
+            <rect x="22" y="105" width="49" height="16" rx="8" fill="#744326"/>
+            <rect x="149" y="105" width="49" height="16" rx="8" fill="#744326"/>
+            <rect x="25" y="118" width="12" height="55" rx="5" fill="url(#chairWood)"/>
+            <rect x="183" y="118" width="12" height="55" rx="5" fill="url(#chairWood)"/>
+            <rect x="37" y="122" width="146" height="23" rx="8" fill="url(#chairCushion)"/>
+            <path d="M60 133 Q110 121 160 133" fill="none" stroke="#e0b56e" stroke-width="2" opacity=".45"/>
+            <rect x="35" y="143" width="150" height="21" rx="6" fill="url(#chairWood)"/>
+            <rect x="35" y="160" width="14" height="66" rx="5" fill="url(#chairWood)"/>
+            <rect x="171" y="160" width="14" height="66" rx="5" fill="url(#chairWood)"/>
+            <rect x="35" y="204" width="150" height="8" rx="4" fill="#c59b5c" opacity=".55"/>
+            <rect x="52" y="169" width="116" height="7" rx="3" fill="#321a11" opacity=".8"/>
+            <path d="M103 52 Q110 47 117 52" fill="none" stroke="#d5ae70" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M108 52 L110 60 L112 52" fill="#d5ae70"/>
+          </svg>
+        </div>
+        <p class="family-intro-copy" id="familyIntroCopy">你刚接过家里的钥匙、账簿和半卷家训。堂上长辈、堂下儿女都在看你。接下来的二十年或三十年，你要用一次次选择回答：这个家，究竟以什么立身？</p>
+        <p class="family-note" id="familyNote">以下为虚构的家族情境与人物，不是史实；章末引用的家训原文均出自游戏内已核实的史料。</p>
+        <p id="familySeen" class="family-seen"></p>
+        <button id="familyStartBtn" class="btn-primary family-start" type="button">入座 · 选年代与家世 <i aria-hidden="true">→</i></button>
+      </section>
+
+      <section id="familyBackground" class="family-stage is-hidden">
+        <p class="family-progress">先选年代 · 再定家世</p>
+        <div id="familyEraSwitch" class="family-era-switch" role="group" aria-label="选择古代或现代的家族故事">
+          <button type="button" data-family-era="ancient"><span>古代</span><small>祠堂与书院</small></button>
+          <button type="button" data-family-era="modern"><span>现代</span><small>学校与社区</small></button>
+        </div>
+        <div id="familySpanSwitch" class="family-era-switch family-span-switch" role="group" aria-label="选择家族故事的时间跨度">
+          <button type="button" data-family-span="20"><span>二十年</span><small>三年一策</small></button>
+          <button type="button" data-family-span="30"><span>三十年</span><small>五年一策</small></button>
+        </div>
+        <h3 class="family-event-title">这一世，你生在哪一户人家？</h3>
+        <p class="family-scene">每个年代各有四种家世、三段专属支线；每回会从八桩随机家事里遇到四桩。选一门你想当的家，或把这一次交给天意——摇签随机抽一个。</p>
+        <div id="familyBackgroundCards" class="family-backgrounds"></div>
+        <div class="family-bg-actions">
+          <button id="familyRandomBtn" class="btn-primary btn-primary--small family-random" type="button"><span aria-hidden="true">签</span> 随缘摇一个家世</button>
+          <button id="familyBackBtn" class="btn-quiet" type="button">返回开场</button>
+        </div>
+        <p class="family-note">选好家世和跨度，故事便从这一户人家的难处开始；你会一年年添白发，伴侣与你一起变老，孩子也会从幼年长到成家立业。</p>
+      </section>
+
+      <section id="familyPlay" class="family-stage is-hidden">
+        <div id="familyPortrait" class="family-portrait" aria-label="一家人的Q版小景"></div>
+        <div id="familyEvent" class="family-event">
+          <p class="family-progress" id="familyProgress"></p>
+          <h3 class="family-event-title" id="familyEventTitle"></h3>
+          <p class="family-scene" id="familyScene"></p>
+          <div class="family-quote" id="familyQuote">
+            <p id="familyQuoteText"></p>
+            <cite id="familyQuoteBy"></cite>
+          </div>
+          <div id="familyOptions" class="family-options"></div>
+          <p class="family-choose-hint">选择没有标准答案；每个决定，都会在这个家留下回声。</p>
+        </div>
+        <div id="familyOutcome" class="family-event is-hidden" aria-live="polite">
+          <p class="family-progress" id="familyOutcomeProgress"></p>
+          <p class="family-choice-made" id="familyChoiceMade"></p>
+          <p class="family-outcome-text" id="familyOutcomeText"></p>
+          <p class="family-outcome-reply"><span id="familyOutcomeVoice"></span><q id="familyOutcomeReply"></q></p>
+          <div id="familyOutcomeDelta" class="family-deltas"></div>
+          <button id="familyContinueBtn" class="btn-primary btn-primary--small family-continue" type="button">继续</button>
+        </div>
+      </section>
+
+      <section id="familyEnding" class="family-stage is-hidden">
+        <div class="family-ending-top">
+          <div id="familyEndingSeal" class="family-ending-seal" aria-hidden="true"></div>
+          <p class="family-ending-kicker" id="familyEndingKicker"></p>
+          <h3 class="family-ending-title" id="familyEndingTitle"></h3>
+          <p class="family-ending-sub" id="familyEndingSub"></p>
+        </div>
+        <p class="family-ending-desc" id="familyEndingDesc"></p>
+        <p class="family-ending-letter" id="familyEndingLetter"></p>
+        <div id="familyEndingPortrait" class="family-portrait family-portrait--ending" aria-label="多年后的全家小景"></div>
+        <div class="family-player-eval" aria-live="polite">
+          <span class="family-player-eval-label">玩家评价称号</span>
+          <strong id="familyPlayerTitle"></strong>
+          <p id="familyPlayerReview"></p>
+        </div>
+        <details class="family-choices">
+          <summary>回看这些年的抉择</summary>
+          <ol id="familyChoiceLog"></ol>
+        </details>
+        <p class="family-collection-title" id="familyCollectionTitle"></p>
+        <div id="familyCollection" class="family-collection"></div>
+        <p class="share-invite-line">喜欢这趟家族长旅？欢迎把《八闽家风录》分享给朋友。</p>
+        <div class="family-ending-actions">
+          <button id="familyAgainBtn" class="btn-primary btn-primary--small" type="button">再坐一回，换一种当法</button>
+          <button id="familyShareBtn" class="btn-ghost-dark" type="button">喜欢这个游戏？分享给朋友</button>
+          <button id="familyLeaveBtn" class="btn-quiet" type="button">离开太师椅</button>
+        </div>
+      </section>
+    </article>
+  </div>
+
+  <!-- 榕荫庭院 · 庭院来客 -->
+  <div id="visitorModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="visitorName">
+    <div class="modal-backdrop" data-close="visitor"></div>
+    <article class="paper-modal visitor-card">
+      <button id="visitorClose" class="modal-close modal-close--plain" type="button" aria-label="与来客道别（Esc）">×</button>
+      <header class="visitor-head">
+        <div id="visitorCrest" class="visitor-crest" aria-hidden="true"></div>
+        <div class="visitor-head-copy">
+          <p class="panel-kicker">榕荫庭院 · 庭院来客</p>
+          <h2 id="visitorName"></h2>
+          <p id="visitorMeta" class="visitor-meta"></p>
+          <p id="visitorTheme" class="visitor-theme"></p>
+        </div>
+      </header>
+      <p id="visitorGreeting" class="visitor-greeting"></p>
+      <section class="visitor-talk">
+        <p class="visitor-section-label">与先生聊聊</p>
+        <div id="visitorTopics" class="visitor-topics"></div>
+        <div id="visitorLog" class="visitor-log" aria-live="polite"></div>
+      </section>
+      <div id="visitorSources" class="visitor-sources"></div>
+      <footer class="visitor-foot">
+        <span id="visitorMetCount"></span>
+        <button id="visitorSwapBtn" class="btn-quiet" type="button">换一位访客</button>
+        <button id="visitorLeaveBtn" class="btn-primary btn-primary--small" type="button">拱手告辞</button>
+      </footer>
+    </article>
+  </div>
+
+  <!-- 榕荫庭院 · 访客簿：自己选一位来客，或随机遇见 -->
+  <div id="visitorPickModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="visitorPickTitle">
+    <div class="modal-backdrop" data-close="visitorPick"></div>
+    <article class="paper-modal visitor-pick-panel">
+      <button id="visitorPickClose" class="modal-close modal-close--plain" type="button" aria-label="合上访客簿（Esc）">×</button>
+      <header class="paper-modal-head visitor-pick-head">
+        <p class="panel-kicker">榕荫庭院 · 访客簿</p>
+        <h2 id="visitorPickTitle">今天想在榕树下遇见谁？</h2>
+        <p class="paper-lede">十八位家风来客，从北宋到当代。古代来客穿长衫冠帽，近现代来客换上外套与长裤；挑一位，或请清风随机带一位到庭中。</p>
+      </header>
+      <div class="visitor-pick-toolbar">
+        <p id="visitorPickCurrent" class="visitor-pick-current"></p>
+        <button id="visitorPickRandomBtn" class="btn-primary btn-primary--small" type="button">清风随机遇见一位</button>
+      </div>
+      <div id="visitorPickGrid" class="visitor-pick-grid"></div>
+      <p class="visitor-pick-note">点一张名牌，就把这位来客请到庭中并开始交谈；已见过的人会记在“已遇”里。</p>
+    </article>
+  </div>
+
+  <!-- 截图 · 分享 -->
+  <div id="shareModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="modal-backdrop" data-close="share"></div>
+    <article class="paper-modal share-card">
+      <button id="shareClose" class="modal-close modal-close--plain" type="button" aria-label="关闭分享（Esc）">×</button>
+      <header class="paper-modal-head share-head">
+        <p class="panel-kicker">截图 · 分享</p>
+        <h2 id="shareTitle">截下这一页清风</h2>
+        <p class="paper-lede">截一张此刻的巡堂，或带上一段人物故事、一张合影、一纸结局；分享图自带《八闽家风录》的链接与二维码。</p>
+      </header>
+      <div class="share-layout">
+        <div class="share-preview">
+          <canvas id="shareCanvas" width="1080" height="1440" aria-label="分享图预览"></canvas>
+        </div>
+        <div class="share-controls">
+          <div class="share-mode-group">
+            <span class="art-label">分享内容</span>
+            <div id="shareSources" class="share-modes"></div>
+          </div>
+          <div class="share-actions">
+            <button id="shareReshootBtn" class="btn-ghost-dark" type="button">重拍此刻</button>
+            <button id="saveShareBtn" class="btn-primary btn-primary--small" type="button">保存分享图</button>
+            <button id="sendShareBtn" class="btn-primary btn-primary--small" type="button">分享给朋友</button>
+            <button id="copyShareBtn" class="btn-ghost-dark" type="button">复制链接与文案</button>
+          </div>
+          <p id="shareLinkLine" class="share-link-line"></p>
+          <p class="share-like-line">喜欢《八闽家风录》？欢迎把这份清风分享给朋友。</p>
+          <p class="share-note">分享图在浏览器本地生成，不上传任何信息。二维码默认使用当前页面地址；部署到网站后即可扫码打开。</p>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- 首次进入的引导条 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="fx" class="fx-layer" aria-hidden="true"></div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/qrcodegen.js"></script>
+<script src="js/data.js"></script>
+<script src="js/portrait.js"></script>
+<script src="js/share.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
